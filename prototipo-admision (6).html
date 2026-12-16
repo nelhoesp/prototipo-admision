@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo · Admisión ambulatoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0b6fa4;--p2:#095b88;--pd:#0d4a68;--t:#1e2b35;--m:#6b7b87;--b:#d6e2ea;--bl:#edf3f7;--g:#3ea36f;--gl:#dcf3e5;--gt:#2c7a4f;--o:#d9822b;--ol:#fff7e8;--ob:#e9a24f;--r:#c62828;--rl:#fde2e2;--cy:#45bfe4;--radius:16px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Lexend,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--t);background:linear-gradient(160deg,#f8fbfd 0%,#e4f1f8 100%);min-height:100vh;font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:60px;flex:0 0 60px;background:#fff;display:flex;flex-direction:column;align-items:center;padding:22px 0;gap:30px;position:sticky;top:0;height:100vh;box-shadow:2px 0 14px rgba(10,60,90,.05);z-index:5}
+.sidebar .logo{padding-bottom:16px;border-bottom:1px solid var(--bl);width:34px;display:flex;justify-content:center}
+.sb-btn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#7d8b96;cursor:pointer;border:0;background:none}
+.sb-btn:hover{background:#f1f6f9}
+.sb-btn.active{background:#e1f2fa;color:var(--p)}
+.sb-btn.out{color:#e2574c;margin-top:auto}
+main{flex:1;padding:30px 38px 80px;max-width:1260px;min-width:0}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:20px}
+h1{font-size:23px;color:var(--pd);margin:0;font-weight:600;letter-spacing:-.2px}
+h2{font-size:19px;margin:0 0 18px;font-weight:500}
+h3{margin:0}
+.sub{margin:5px 0 0;color:#4b5a66;font-size:13.5px}
+.back{color:var(--p);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;background:none;border:0;padding:0}
+.ph-r{display:flex;gap:12px;align-items:center}
+.user{display:flex;align-items:center;gap:10px;border:1px solid var(--b);border-radius:24px;padding:7px 16px;background:#fff}
+.user b{font-size:12.5px;font-weight:600;display:block}
+.user small{font-size:11.5px;color:#4b5a66}
+.card{background:#fff;border-radius:var(--radius);padding:26px 30px;box-shadow:0 4px 24px rgba(13,74,104,.06);margin-bottom:22px}
+.btn{background:var(--p);color:#fff;border:1px solid var(--p);border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--p2)}
+.btn[disabled]{background:#c9d3da;border-color:#c9d3da;cursor:not-allowed;color:#fff}
+.btn.lg{padding:12px 20px;font-size:14.5px}
+.btn-o{background:#fff;color:var(--p);border:1px solid var(--p);border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn-o:hover{background:#f0f8fc}
+.btn-o.sm,.btn.sm{padding:6px 12px;font-size:12.5px;border-radius:7px}
+.link{background:none;border:0;color:var(--p);cursor:pointer;padding:8px 6px;font-weight:500}
+.link.danger{color:var(--r)}
+.soft{background:#e8f5fb;color:var(--p);border:0;border-radius:7px;padding:7px 12px;cursor:pointer;font-size:12.5px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.soft:hover{background:#d6edf7}
+.fld{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fld>span{color:#56646f;font-size:13.5px}
+.req{color:#e2574c;font-style:normal}
+.fld input,.fld select,.fld textarea{height:42px;border:1px solid var(--b);border-radius:8px;padding:0 12px;background:#fff;outline:none;width:100%}
+.fld textarea{height:80px;padding:10px 12px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(11,111,164,.12)}
+.fld input[readonly]{background:#f5f7f9;border-color:#eef2f5}
+.fld.full{grid-column:1/-1}
+.inp-icon{position:relative}
+.inp-icon svg{position:absolute;left:12px;top:12px;color:#5b6b77}
+.inp-icon input{padding-left:38px}
+.search-row{display:flex;gap:16px;align-items:flex-end}
+.grow{flex:1}
+.err{color:var(--r);font-size:12.5px;margin-top:10px}
+.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-green{background:var(--g);color:#fff}
+.b-orange{background:var(--o);color:#fff}
+.b-blue{background:var(--p);color:#fff}
+.b-cy{background:var(--cy);color:#06364d}
+.b-gray{background:#e6ebef;color:#55636e}
+.st{display:inline-flex;border-radius:14px;padding:4px 10px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.st-green{background:var(--gl);color:var(--gt)}
+.st-blue{background:#e4f2fb;color:var(--p)}
+.st-red{background:var(--rl);color:var(--r)}
+.st-gray{background:#dfe3e6;color:#55606a}
+.st-orange{background:#fde0b8;color:#8a4a08}
+.st-purple{background:#ece6fb;color:#5b3fb0}
+.hc-tag{font-size:12px;color:#3d4a55;font-weight:500;margin-left:8px}
+.pat-head{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #e3e9ee}
+.avatar{width:44px;height:44px;border-radius:50%;background:#eaf6fb;display:grid;place-items:center;color:#5b6b77;flex:0 0 44px}
+.pat-name{font-size:19px;font-weight:500}
+.pat-meta{color:#4b5a66;font-size:13px;margin-top:3px}
+.badges{margin-left:auto;display:flex;gap:6px;align-items:center}
+.appt-row{display:grid;grid-template-columns:130px 1.3fr 1fr 1.1fr 110px 100px auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #f0f3f6}
+.appt-row:last-child{border-bottom:0}
+.cell label{display:block;font-size:11.5px;color:#4b5a66;margin-bottom:5px}
+.cell b{font-weight:600;font-size:13px}
+.row-act{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.sec-t{color:var(--p);font-weight:600;font-size:14px;margin:18px 0 12px}
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:8px;padding:12px 16px;margin:16px 0;font-size:12.5px}
+.alert b{display:block;font-weight:600;margin-bottom:2px}
+.alert.warn{background:var(--ol);border:1px solid var(--ob)}
+.alert.warn b{color:#c76b10}
+.alert.info{background:#effaff;border:1px solid #6cc5e6}
+.alert.info b{color:var(--p)}
+.alert.ok{background:#eefaf3;border:1px solid #8fd1ac}
+.alert.ok b{color:var(--gt)}
+.alert.danger{background:#fff2f2;border:1px solid #f0a3a3}
+.alert.danger b{color:var(--r)}
+.actions{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:18px}
+.empty{text-align:center;padding:30px 20px 18px}
+.empty h3{font-size:15px;font-weight:600;margin:14px 0 8px}
+.empty p{color:#46545f;margin:0 0 18px;font-size:13.5px}
+.empty .row{display:flex;gap:12px;justify-content:center}
+.kb{position:relative}
+.kb-btn{width:30px;height:30px;border-radius:7px;border:0;background:#e8f5fb;color:var(--p);cursor:pointer;font-size:18px;line-height:1}
+.menu{display:none;position:absolute;right:0;top:36px;background:#fff;border:1px solid #cfe6f1;border-radius:10px;box-shadow:0 10px 30px rgba(13,74,104,.15);padding:6px;z-index:30;min-width:170px}
+.menu.open{display:block}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;color:#3d4a55}
+.menu button:hover{background:#f1f7fa}
+.menu button.danger{color:var(--r)}
+table.dt{width:100%;border-collapse:separate;border-spacing:0}
+.dt th{text-align:left;font-weight:400;padding:8px 6px}
+.dt th input{width:100%;border:1px solid #cfdde6;border-radius:6px;padding:6px 8px;font-size:12.5px;outline:none;color:#3d4a55}
+.dt th input::placeholder{color:#4f5e69}
+.dt td{padding:12px 6px;font-size:12.5px;vertical-align:middle}
+.dt tbody tr:nth-child(even) td{background:#f4f8fb}
+.dt tbody tr td:first-child{border-radius:8px 0 0 8px}
+.dt tbody tr td:last-child{border-radius:0 8px 8px 0}
+.pn{color:var(--pd);font-weight:500;cursor:pointer}
+.pn small,.muted{color:#6b7b87;font-weight:400;font-size:11.5px}
+.free td{color:#8a97a1}
+.free .pn{color:var(--p)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:14px;background:#fff;border-radius:12px;padding:10px 18px;margin-top:10px;box-shadow:0 4px 18px rgba(13,74,104,.05);font-size:12.5px;color:#46545f}
+.pager button{border:0;background:none;cursor:pointer;color:#7b8a95;font-size:15px}
+.pager .cur{border:1px solid var(--p);color:var(--p);border-radius:6px;padding:2px 8px;font-size:12.5px}
+.pager select{border:1px solid var(--p);border-radius:6px;color:var(--p);padding:3px 6px}
+/* agenda */
+.ag-wrap{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+.ag-left{padding:24px 22px}
+.ag-left h2{margin-bottom:20px}
+.ag-left .fld{margin-bottom:16px}
+.ag-left hr{border:0;border-top:1px solid #e3e9ee;margin:6px 0 16px}
+.big{font-size:22px;color:var(--pd);font-weight:600;margin-top:6px}
+.legend{margin-top:22px;font-size:12px;color:#46545f}
+.legend div{display:flex;align-items:center;gap:8px;margin-top:7px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1.5px solid}
+.ag-nav{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ag-nav h2{margin:0;font-size:19px}
+.circ{width:28px;height:28px;border-radius:50%;border:1px solid var(--b);background:#fff;cursor:pointer;display:grid;place-items:center;color:#46545f}
+.hoy-btn{margin-left:auto;border:1px solid var(--p);color:var(--p);background:#fff;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal-h{text-align:center;font-size:12.5px;color:#46545f;padding:6px 0 6px}
+.cal-cell{min-height:72px;border:1px solid #d7dee4;border-radius:8px;padding:6px 8px;font-size:11.5px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:2px;transition:transform .08s}
+.cal-cell:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(13,74,104,.08)}
+.cal-cell .ch{display:flex;justify-content:space-between;align-items:center}
+.cal-cell b{font-size:13px;font-weight:600}
+.cal-cell small{color:#4b5a66;font-size:11px}
+.cal-cell small.strong{font-weight:600;color:#3a4650}
+.cal-cell.out{border:0;background:none;color:#c4ccd2;cursor:default;font-size:12px}
+.cal-cell.out:hover,.cal-cell.none:hover{transform:none;box-shadow:none}
+.cal-cell.none{background:#f2f4f6;border-color:#e3e7ea;color:#9aa5ad;cursor:default}
+.cal-cell.none b{color:#9aa5ad}
+.cal-cell.ok{background:#eaf6ef;border-color:#7cc69c}
+.cal-cell.ok .ch span,.cal-cell.ok small.strong{color:#1f7a47}
+.cal-cell.few{background:#fff8e8;border-color:#efab52}
+.cal-cell.few .ch span,.cal-cell.few small.strong{color:#8a4a08}
+.cal-cell.full{background:#fdecec;border-color:#f0a3a3}
+.cal-cell.full .ch span,.cal-cell.full small.strong{color:var(--r)}
+.cal-cell.today{border:2px solid var(--p);background:#fff}
+.cal-cell .ch span.hoy{background:var(--p);color:#fff!important;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:600}
+.cal-cell.blk{border:1.5px dashed #b6c0c8;background:#f7f8f9}
+.cal-cell.blk .ch span{color:#46545f;font-weight:600}
+.cal-cell small.red{color:var(--r);font-weight:600}
+.cal-foot{font-size:12px;color:#46545f;margin-top:14px}
+.ctx{display:flex;align-items:center;gap:12px;background:#0d4a68;color:#fff;border-radius:12px;padding:12px 18px;margin-bottom:18px;font-size:13px}
+.ctx b{font-weight:600}
+.ctx button{margin-left:auto;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:7px;padding:6px 12px;cursor:pointer}
+.day-head{display:flex;align-items:center;gap:22px;margin-bottom:16px}
+.doc-strip{border-left:3px solid var(--cy);padding-left:10px}
+.doc-strip b{font-weight:600;font-size:13.5px;display:block}
+.doc-strip small{font-size:12px;color:#46545f}
+.date-nav{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px}
+.cap{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{border-radius:16px;padding:5px 12px;font-size:12px;color:#fff;font-weight:500}
+.pill.red{background:#ef6b6b}.pill.orange{background:#d9822b}.pill.green{background:var(--g)}
+/* wizard */
+.stepper{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.step{display:flex;align-items:center;gap:8px;color:#46545f;font-size:13.5px;white-space:nowrap;background:none;border:0;padding:0}
+.step i{width:24px;height:24px;border-radius:50%;border:1px solid #cdd7de;display:grid;place-items:center;font-style:normal;font-size:11.5px;background:#fff}
+.step.on i{background:var(--p);color:#fff;border-color:var(--p)}
+.step.on{color:var(--t);font-weight:500}
+.step.done i{background:var(--g);border-color:var(--g);color:#fff}
+.step.done{cursor:pointer}
+.step-line{flex:1;height:1px;background:#d3dde4}
+.wz{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.card-h h2{margin:0}
+.card-h small{font-size:11.5px;color:#46545f;display:block;margin-top:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 20px}
+.ro label{display:block;font-size:13.5px;color:#56646f;margin-bottom:7px}
+.ro div{background:#f5f6f7;border-radius:7px;padding:12px 14px;font-size:13.5px}
+.side .rows div{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;color:#46545f}
+.side .rows b{color:var(--t);font-weight:600}
+.side hr{border:0;border-top:1px solid #e3e9ee;margin:14px 0 10px}
+.svc{width:100%;border-collapse:collapse;font-size:13px}
+.svc th{text-align:left;color:#56646f;font-weight:400;padding:8px;border-bottom:1px solid #e3e9ee}
+.svc td{padding:12px 8px;border-bottom:1px solid #f0f3f6}
+.svc td.n,.svc th.n{text-align:right}
+.tot{margin-left:auto;width:320px;margin-top:14px;font-size:13px}
+.tot div{display:flex;justify-content:space-between;padding:5px 0;color:#46545f}
+.tot div.big2{font-size:16px;color:var(--t);font-weight:600;border-top:1px solid #e3e9ee;margin-top:6px;padding-top:10px}
+.radio-row{display:flex;gap:10px}
+.radio{flex:1;border:1px solid var(--b);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.radio.on{border-color:var(--p);background:#f0f8fc;color:var(--p);font-weight:500}
+.radio i{width:16px;height:16px;border-radius:50%;border:2px solid #b5c3cc;flex:0 0 16px}
+.radio.on i{border:5px solid var(--p)}
+.doc-c{border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+.doc-c input{width:18px;height:18px;margin-top:2px;accent-color:var(--p)}
+.doc-c b{font-weight:500}
+.doc-c p{margin:4px 0 0;color:#56646f;font-size:12.5px;line-height:1.5}
+.sig{border:1.5px dashed #b6c6d1;border-radius:10px;background:#fbfdfe;position:relative}
+.sig canvas{display:block;width:100%;height:150px;cursor:crosshair;touch-action:none}
+.sig .ph2{position:absolute;inset:0;display:grid;place-items:center;color:#9aa8b2;pointer-events:none;font-size:13px}
+.done-card{text-align:center;max-width:640px;margin:10px auto}
+.done-ico{width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);display:grid;place-items:center;margin:0 auto 14px}
+.ticket{border:1px dashed #b6c6d1;border-radius:12px;padding:18px 22px;margin:20px 0;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.ticket label{display:block;font-size:11.5px;color:#56646f}
+.ticket b{font-weight:600;font-size:13.5px}
+.turno{grid-column:1/-1;text-align:center;border-bottom:1px solid #e3e9ee;padding-bottom:12px}
+.turno b{font-size:34px;color:var(--pd)}
+/* modal / drawer / toast */
+.ov{position:fixed;inset:0;background:rgba(10,40,60,.35);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:16px;width:560px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal.wide{width:720px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px 0}
+.mh h3{font-size:17px;font-weight:600;color:var(--pd)}
+.mb{padding:16px 24px}
+.mf{display:flex;justify-content:flex-end;gap:10px;padding:0 24px 22px}
+.x{border:0;background:none;cursor:pointer;color:#6b7b87;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--b);background:#fff;border-radius:9px;padding:8px 12px;cursor:pointer;font-size:12.5px;text-align:center}
+.chip small{display:block;color:#6b7b87;font-size:11px}
+.chip.on{border-color:var(--p);background:var(--p);color:#fff}
+.chip.on small{color:#d7ecf7}
+.chip[disabled]{opacity:.4;cursor:not-allowed}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;background:#fff;z-index:51;box-shadow:-10px 0 40px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.drawer .mb{flex:1;overflow:auto}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:9px 10px;font-size:13px}
+.kv span{color:#56646f}
+.kv b{font-weight:500}
+.dsec{font-weight:600;color:var(--p);margin:18px 0 10px;font-size:13px}
+#toasts{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px}
+.toast{background:#0d4a68;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:tin .2s}
+.toast.ok{background:#2c7a4f}.toast.warn{background:#b8640e}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+/* demo panel */
+#demo{position:fixed;right:18px;bottom:18px;z-index:60;font-size:12.5px}
+#demo .dbtn{background:#1e2b35;color:#fff;border:0;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:8px;align-items:center}
+#demo .dbtn code{background:rgba(255,255,255,.15);border-radius:6px;padding:1px 6px;font-family:inherit}
+#demo .dp{position:absolute;right:0;bottom:48px;width:330px;background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:14px;max-height:72vh;overflow:auto;display:none}
+#demo.open .dp{display:block}
+.dp h4{margin:6px 4px 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:#6b7b87;font-weight:600}
+.dp button.sc{display:flex;width:100%;text-align:left;gap:10px;background:none;border:0;padding:7px 6px;border-radius:7px;cursor:pointer;align-items:baseline}
+.dp button.sc:hover{background:#f1f7fa}
+.dp button.sc code{font-family:inherit;color:var(--p);font-weight:600;min-width:62px;font-size:11.5px}
+.dp button.sc span small{color:#6b7b87;display:block;font-size:11px}
+.dp .reset{width:100%;margin-top:8px;border:1px solid var(--b);background:#fff;border-radius:8px;padding:8px;cursor:pointer;color:#46545f}
+/* ADM-05 panel lateral */
+.wi-ov{position:fixed;inset:0;background:rgba(10,40,60,.28);z-index:45;display:flex;justify-content:flex-end}
+.wi{width:680px;max-width:100%;height:100%;background:linear-gradient(180deg,#fff 0%,#eaf5fa 100%);border-radius:28px 0 0 28px;padding:20px 26px 22px;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.12);animation:wiin .22s ease-out}
+@keyframes wiin{from{transform:translateX(40px);opacity:.4}}
+.wi-top{display:flex;justify-content:space-between;align-items:center}
+.wi-top .back{margin:0;color:#3d4a55}
+.wi-top .x{color:var(--p);font-size:24px}
+.wi-pt{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 16px}
+.wi-pt h2{margin:0;font-size:18px;color:var(--pd);font-weight:600}
+.wi-pt small{font-size:11.5px;color:#46545f}
+.wi-body{background:#fff;border-radius:18px;box-shadow:0 6px 28px rgba(13,74,104,.09);padding:18px 18px 18px;flex:1;display:flex;flex-direction:column;min-height:0}
+.wi-scroll{flex:1;overflow:auto;padding:2px 2px 6px;margin:-2px}
+.wi-foot{display:flex;gap:16px;margin-top:14px}
+.wi-foot>*{flex:1;justify-content:center}
+.wi .fld>span{font-size:12.5px}
+.wi .fld input,.wi .fld select{height:38px;font-size:13px}
+.wi .inp-icon svg{top:10px}
+.clr{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;color:#5b6b77;cursor:pointer}
+.sugg{display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:#fff;border:1px solid #cfe6f1;border-radius:10px;box-shadow:0 10px 30px rgba(13,74,104,.15);z-index:8;padding:4px;max-height:240px;overflow:auto}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer}
+.sugg button:hover{background:#f1f7fa}
+.sugg b{font-weight:500;font-size:13px;display:block}
+.sugg small{font-size:11.5px;color:#6b7b87}
+.wi-sec{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px;gap:10px}
+.wi-sec>b{font-weight:600;font-size:14px;white-space:nowrap}
+.wi-tools{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:#eef2f5;border-radius:20px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:16px;font-size:11.5px;cursor:pointer;color:#46545f;white-space:nowrap}
+.seg button.on{background:var(--p);color:#fff;font-weight:500}
+.dchip{display:inline-flex;align-items:center;gap:4px;background:var(--p);color:#fff;border-radius:16px;padding:4px 6px 4px 12px;font-size:11.5px;white-space:nowrap}
+.dchip button{border:0;background:none;color:#fff;cursor:pointer;font-size:14px;line-height:1}
+.icon-btn{width:32px;height:32px;border:1px solid var(--b);border-radius:8px;background:#fff;display:grid;place-items:center;cursor:pointer;color:#56646f}
+.icon-btn.on{border-color:var(--p);color:var(--p);background:#eef7fc}
+.doc-row{display:flex;align-items:center;gap:12px;border:1px solid #dbe5ec;border-radius:10px;padding:11px 14px;margin-bottom:10px}
+.doc-row b{font-weight:600;font-size:13px;display:block}
+.doc-row small{font-size:11.5px;color:#56646f}
+.doc-row .grow{min-width:0}.doc-row .grow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doc-row .nx{flex:0 0 auto;white-space:nowrap}.doc-row .nx b{color:var(--p)}
+.doc-row .nb{flex:0 0 auto;min-width:96px}
+.doc-row.dis{background:#f3f5f7}
+.doc-row.dis b,.doc-row.dis .nx b{color:#8e99a2}
+.doc-row .btn-o[disabled]{background:#e4e8eb;border-color:#9aa5ad;color:#55606a;cursor:not-allowed}
+.avatar.sm{width:32px;height:32px;flex:0 0 32px}
+.acc{border:1px solid #dbe5ec;border-radius:10px;margin-bottom:10px}
+.acc-h{display:flex;align-items:center;padding:12px 14px;cursor:pointer;font-size:12.5px}
+.acc-h b{font-weight:600}
+.acc-h .muted{font-size:11.5px}
+.acc-n{margin-left:auto;color:var(--p);font-weight:500;font-size:11.5px}
+.chev{display:inline-flex;margin-left:8px;color:#5b6b77;transform:rotate(90deg);transition:transform .15s}
+.chev.up{transform:rotate(-90deg)}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.acc-b{padding:0 12px 12px}
+.slot{border:1px solid #cfdbe3;border-radius:6px;background:#fff;padding:8px 0;cursor:pointer;font-size:12.5px}
+.slot:hover{border-color:var(--p)}
+.slot.taken{background:#f1f3f5;border-color:#f1f3f5;color:#a5afb6;text-decoration:line-through;cursor:not-allowed}
+.slot.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:500}
+.slot-leg,.cp-leg{display:flex;gap:16px;font-size:11px;color:#56646f;margin-top:12px}
+.slot-leg span,.cp-leg span{display:flex;gap:6px;align-items:center}
+.slot-leg i,.cp-leg i{width:10px;height:10px;border-radius:2px;border:1px solid #cfdbe3;background:#fff}
+.slot-leg i.on{background:var(--p);border-color:var(--p)}.slot-leg i.tk{background:#eceff1;border-color:#eceff1}
+.cal-pop{position:absolute;right:0;top:40px;width:260px;background:#fff;border:1px solid #d6e2ea;border-radius:12px;box-shadow:0 14px 36px rgba(13,74,104,.18);padding:12px;z-index:9}
+.cp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px}
+.cp-h b{font-weight:600}.cp-h button{border:0;background:none;cursor:pointer;font-size:16px;color:#46545f}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px}
+.mini i{font-style:normal;color:#6b7b87;padding:2px 0}
+.mini span.out{color:#c4ccd2;padding:5px 0}
+.mini button{height:27px;border-radius:5px;border:1px solid transparent;font-size:11px;cursor:pointer}
+.mini .ok,.cp-leg i.ok{background:#dcf3e5;border-color:#dcf3e5}
+.mini .few,.cp-leg i.few{background:#fde3bd;border-color:#fde3bd}
+.mini .full,.cp-leg i.full{background:#fbd4d4;border-color:#fbd4d4}
+.mini .none{background:#f1f3f5;color:#b0b9c0;cursor:default}
+.mini .today{border-color:var(--r)}
+.mini .sel{background:var(--p);color:#fff;border-color:var(--p)}
+.wi-empty{text-align:center;border:1px solid #dbe5ec;border-radius:12px;padding:20px}
+.wi-empty h3{font-size:14px;font-weight:600;margin:10px 0 6px}
+.wi-empty p{font-size:12px;color:#46545f;margin:0 0 6px}
+.ok-banner{display:flex;gap:12px;align-items:center;background:#e6f5ec;border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.ok-banner b{color:#226b43;font-weight:600;display:block}
+.ok-banner small{font-size:11.5px;color:#2c5a40}
+.okic{width:34px;height:34px;border-radius:50%;background:#2c7a4f;color:#fff;display:grid;place-items:center}
+.sum{border:1px solid #dbe5ec;border-radius:12px;overflow:hidden}
+.sum-top{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid #e3e9ee}
+.sum-top small,.sum-it small{font-size:11.5px;color:#56646f;display:block}
+.when{font-size:18px;color:var(--pd);font-weight:600}
+.sic{width:30px;height:30px;border-radius:50%;background:#e8f5fb;color:var(--p);display:grid;place-items:center;flex:0 0 30px}
+.sic.lg{width:42px;height:42px;flex:0 0 42px}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 18px}
+.sum-it{display:flex;gap:10px;align-items:center}
+.sum-it b{font-weight:600;font-size:13px}
+.sum-foot{background:#f5f8fa;padding:10px 18px;font-size:11.5px;color:#46545f;display:flex;gap:8px;align-items:center}
+.sim{display:flex;gap:8px;align-items:center;margin:10px 4px 0;font-size:12px;color:#3d4a55}
+#demo[style*="left: 80px"] .dp{right:auto;left:0}
+/* ADM-06 / 07 */
+.hc-c{padding:22px 26px;margin-bottom:16px}
+.hc-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.hc-h>b,.hc-h>div>b{font-weight:600;font-size:15px}
+.hc-h>div>small{display:block;font-size:12px;color:#56646f;margin-top:2px}
+.hc-h .link{margin-left:auto;padding:4px 0}
+.hc-c.rep{border:1.5px solid var(--ob)}
+.hc-c.fold{padding:18px 26px}
+.span2{grid-column:span 2}
+.fld.bad input,.fld.bad select,.fld.bad textarea{border-color:#e25555;background:#fff7f7}
+.fld.bad>span{color:#c62828}
+.ferr{font-style:normal;color:#c62828;font-size:11.5px;margin-top:-3px}
+.fld select[disabled]{background:#eef1f3;color:#7b8790}
+.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:14px;color:#3d4a55}
+.chk input,.radio-inline input{accent-color:var(--p);width:16px;height:16px}
+.radio-inline{display:flex;gap:26px;font-size:13px}
+.radio-inline label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.fl-st{display:flex;gap:12px;margin-top:14px;align-items:flex-start;color:#6b7b87}
+.fl-st i{width:24px;height:24px;border-radius:50%;border:1px solid #cdd7de;display:grid;place-items:center;font-style:normal;font-size:11.5px;flex:0 0 24px;background:#fff}
+.fl-st b{font-weight:500;font-size:13px;display:block;color:#3d4a55}
+.fl-st small{font-size:11.5px}
+.fl-st.on i{background:var(--p);border-color:var(--p);color:#fff}.fl-st.on b{font-weight:600;color:var(--t)}
+.fl-st.done i{background:var(--g);border-color:var(--g);color:#fff}
+.hcpill{display:inline-flex;align-items:baseline;gap:8px;background:#e8f5fb;border-radius:20px;padding:8px 18px;margin-bottom:20px}
+.hcpill small{font-size:13px;color:var(--p)}.hcpill b{font-size:22px;color:var(--pd);font-weight:600}
+.hc-stats{display:flex;justify-content:center;gap:34px;margin-bottom:12px}
+.hc-stats small{display:block;font-size:11.5px;color:#56646f}.hc-stats b{font-weight:600;font-size:13px}
+.rc{padding:20px 24px;margin-bottom:14px;border:1.5px solid transparent}
+.rc.editing{border-color:var(--p)}
+.rc.revisar{border-color:var(--ob)}
+.edit-l{font-size:12.5px}.edit-l[disabled]{color:#a9c6d8;cursor:default}
+.kv3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 24px}
+.kv3 small{display:block;font-size:11.5px;color:#46545f;margin-bottom:2px}
+.kv3 b{font-weight:600;font-size:13px}
+.lnk{color:var(--p);cursor:pointer}
+.before{font-style:normal;font-size:11px;color:#6b7b87;margin-top:-2px}
+.okdot{width:20px;height:20px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;flex:0 0 20px}
+.okdot svg{width:12px;height:12px}
+.btn-o[disabled]{background:#eceff1;border-color:#b9c3ca;color:#7b8790;cursor:not-allowed}
+.carta{background:#eef8fc;border:1px solid #cfe8f3;border-radius:12px;padding:16px;margin-top:14px}
+.file-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d6e2ea;border-radius:10px;padding:10px 14px;margin-top:14px;color:#56646f}
+.file-row b{font-weight:600;font-size:13px;display:block;color:var(--t)}.file-row small{font-size:11.5px;color:#6b7b87}
+.file-drop{width:100%;margin-top:14px;border:1.5px dashed #9cc7dd;border-radius:10px;background:#fff;padding:14px;color:var(--p);cursor:pointer;display:flex;gap:8px;justify-content:center;align-items:center;font-size:12.5px}
+.link.up{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:8px 0 0}
+.trash{border:0;background:none;color:#6b7b87;cursor:pointer;padding:4px;display:inline-grid}
+.trash:hover{color:var(--r)}
+.svc-q{height:42px;width:100%;border:1px solid var(--b);border-radius:8px;padding:0 12px 0 38px;outline:none;background:#fff}.svc-q:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(11,111,164,.12)}
+#svc-dd{position:absolute;left:0;right:0;top:46px;z-index:10}
+.dd{background:#fff;border:1px solid #cfe6f1;border-radius:12px;box-shadow:0 14px 36px rgba(13,74,104,.16);overflow:hidden}
+.dd-it{display:flex;align-items:center;gap:14px;width:100%;border:0;background:#fff;text-align:left;padding:12px 16px;cursor:pointer}
+.dd-it.on,.dd-it:hover{background:#eef8fc}
+.dd-it b{font-weight:600;font-size:13px;display:block}.dd-it small{font-size:11.5px;color:#56646f}
+.dd-it small.red{color:var(--r)}.dd-it.na b{color:#8e99a2}
+.dd-c{font-size:11.5px;color:#56646f;width:50px}.dd-p{font-size:13.5px;white-space:nowrap;min-width:72px;text-align:right}
+.dd-f{font-size:11.5px;color:#6b7b87;padding:9px 16px;border-top:1px solid #eef2f5}
+.svc-wrap{border:1px solid #dbe5ec;border-radius:12px;overflow:hidden}
+.svc2{width:100%;border-collapse:collapse;font-size:12.5px}
+.svc2 th{background:#f4f7f9;color:#46545f;font-weight:400;text-align:left;padding:10px 12px}
+.svc2 td{padding:11px 12px;border-top:1px solid #eef2f5;vertical-align:middle;color:#3d4a55}
+.svc2 .n{text-align:right}.svc2 .c{text-align:center}
+.sv-n{display:block;color:var(--pd);font-weight:600}
+.svc2 td small{font-size:11.5px;color:#6b7b87}
+.svc2 tr.nc td{background:#fff8e6}.nc-t{color:#b45f06!important}
+.svc-note{font-size:12px;color:#46545f;margin:10px 0 0}
+.pay{padding:22px}.pay .pt{font-weight:600;font-size:15px;display:block;margin-bottom:10px}
+.prow div{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#3d4a55}
+.prow b{font-weight:500}.prow .strong b{font-weight:700}.prow .orange b{color:#b45f06;font-weight:700}
+.prow.sep{border-top:1px solid #e3e9ee;margin-top:6px;padding-top:6px}
+.neto{display:flex;justify-content:space-between;align-items:center;background:#eaf6fc;border-radius:10px;padding:14px 16px;margin-top:10px}
+.neto span{font-weight:600;font-size:13px}.neto b{font-size:20px;color:var(--pd);font-weight:700}
+.pnote{font-size:11.5px;color:#46545f;margin:10px 0 0;line-height:1.5}
+.modal.blue .mh{background:var(--p);padding:14px 20px;border-radius:16px 16px 0 0;justify-content:center;position:relative}
+.modal.blue .mh h3{color:#fff;font-weight:500}
+.modal.blue .x{position:absolute;right:12px;top:9px;background:#fff;color:var(--p);border-radius:6px;width:28px;height:28px;line-height:24px}
+.read-box{background:#eaf7fc;border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.55;color:#0d3d57}
+.read-box small{display:block;font-size:11.5px;font-weight:600;color:var(--p);margin-bottom:4px}
+.hint{font-size:11.5px;color:#6b7b87;margin:6px 0 0 8px}
+.q{font-weight:600;font-size:13px;margin:16px 0 10px}
+.rail{width:280px;flex:0 0 280px;position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-left:1px solid #e3edf3;padding:20px 14px 30px;z-index:4}
+.rail.min{width:40px;flex-basis:40px;padding:16px 6px;display:flex;flex-direction:column;align-items:center;gap:14px;overflow:hidden}
+.rail-h{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.rail-h b{font-weight:600;font-size:15px;color:var(--pd)}
+.rail-tog{border:1px solid var(--b);background:#fff;border-radius:7px;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;color:#56646f}
+.rail-v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:#56646f;font-weight:500;cursor:pointer}
+.rail-sub{font-size:11.5px;color:#6b7b87;margin:6px 4px 4px;line-height:1.45}
+.rail-g{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#6b7b87;font-weight:600;margin:16px 4px 6px}
+.ti{display:block;width:100%;text-align:left;border:1px solid #e3edf3;background:#fff;border-radius:10px;padding:9px 11px;margin-bottom:7px;cursor:pointer}
+.ti:hover{border-color:#9cc7dd;background:#f7fbfd}
+.ti.on{border-color:var(--p);background:#eef8fc}
+.ti-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+.ti code{font-family:inherit;font-weight:600;color:var(--p);font-size:12px}
+.ti .st{font-size:10.5px;padding:2px 7px}
+.ti b{display:block;font-weight:500;font-size:12.5px}
+.ti small{display:block;font-size:11px;color:#6b7b87;line-height:1.35;margin-top:1px}
+#demo{left:80px!important;right:auto!important}
+#demo .dp{left:0!important;right:auto!important}
+@media (max-width:1250px){.rail:not(.min){width:240px;flex-basis:240px}}
+@media print{.sidebar,#demo,.actions,.ph-r{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main id="main"></main>
+  <aside class="rail" id="rail"></aside>
+</div>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<div id="wi-root"></div>
+<div id="toasts"></div>
+<div id="demo"></div>
+
+<script>
+/* ============================================================
+   Prototipo navegable · Admisión ambulatoria
+   Fecha/hora simuladas: Lunes 05/10/2026 · 10:05
+   ============================================================ */
+const TODAY='2026-10-05', NOW='10:05';
+const USER={name:'Karina Torres',code:'ADM-07'};
+
+/* ---------- utilidades ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const DOW=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmtDate=s=>{const d=D(s);return `${DOW[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
+const fmtDM=s=>{const d=D(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
+const fmtShort=s=>{if(s===TODAY)return 'Hoy';const d=D(s);return `${DOW[d.getDay()].slice(0,3)} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
+const ampm=t=>{const[h,m]=t.split(':').map(Number);return `${pad(h%12||12)}:${pad(m)} ${h<12?'a. m.':'p. m.'}`};
+const tmin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const mint=n=>`${pad(Math.floor(n/60))}:${pad(n%60)}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'S/ '+n.toFixed(2);
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let a=hashStr(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+
+/* ---------- íconos ---------- */
+const sv=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={
+ cal:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',17),
+ user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',20),
+ userSm:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',16),
+ search:sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',18),
+ chev:sv('<path d="M9 6l6 6-6 6"/>',16),
+ chevL:sv('<path d="M15 6l-6 6 6 6"/>',14),
+ chevR:sv('<path d="M9 6l6 6-6 6"/>',14),
+ gear:sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',19),
+ box:sv('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',19),
+ hosp:sv('<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M9 6V3h6v3M12 10v5M9.5 12.5h5M8 21v-3h8v3"/>',19),
+ globe:sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',19),
+ logout:sv('<rect x="3" y="4" width="14" height="16" rx="2"/><path d="M9 12h12M17 8l4 4-4 4"/>',18),
+ undo:sv('<path d="M4 9v5h5"/><path d="M4.5 14A8 8 0 1 0 7 7"/>',16),
+ trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',16),
+ check:sv('<path d="M5 12l5 5 9-10"/>',16),
+ checkBig:sv('<path d="M5 12l5 5 9-10"/>',32),
+ clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',16),
+ eye:sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',16),
+ noshow:sv('<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',16),
+ print:sv('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/>',16),
+ plus:sv('<path d="M12 5v14M5 12h14"/>',16),
+ folder:sv('<path d="M3 6h6l2 2h10v11H3z"/>',16),
+ warn:`<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3L2 20h20z" fill="#f0a54a"/><path d="M12 9v5M12 17v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+ info:`<svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#45bfe4"/><path d="M12 11v6M12 7.5v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+};
+const LOGO=`<svg width="30" height="30" viewBox="0 0 32 32"><path d="M6 4c3 7 6 11 10 13" stroke="#0b6fa4" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M27 4c-3 7-6 11-10 13v11" stroke="#e8c11c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M10 12c2 2 4 3 6 5" stroke="#3ec1c9" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="9" r="2.6" fill="#3ec1c9"/></svg>`;
+const ILLUS=`<svg width="170" height="120" viewBox="0 0 170 120"><ellipse cx="85" cy="108" rx="60" ry="6" fill="#e3f2fa"/><circle cx="70" cy="52" r="44" fill="#e8f5fc"/><path d="M28 92c4-14 10-18 16-12-2 6-8 12-16 12z" fill="#7fd9c9"/><path d="M36 96c2-18 10-24 14-16-4 6-8 14-14 16z" fill="#52c3b0"/><rect x="48" y="20" width="84" height="66" rx="6" fill="#fff" stroke="#bfe1f3"/><rect x="48" y="20" width="84" height="12" rx="6" fill="#d7eefa"/><circle cx="56" cy="26" r="1.8" fill="#8dc7e6"/><circle cx="62" cy="26" r="1.8" fill="#8dc7e6"/><circle cx="68" cy="26" r="1.8" fill="#8dc7e6"/><circle cx="60" cy="44" r="4" fill="#cfe8f6"/><rect x="68" y="42" width="34" height="4" rx="2" fill="#d7eefa"/><circle cx="60" cy="58" r="4" fill="#cfe8f6"/><rect x="68" y="56" width="28" height="4" rx="2" fill="#d7eefa"/><circle cx="60" cy="72" r="4" fill="#cfe8f6"/><rect x="68" y="70" width="22" height="4" rx="2" fill="#d7eefa"/><circle cx="118" cy="62" r="17" fill="#fff" stroke="#45a9dc" stroke-width="5"/><path d="M111 55l14 14M125 55l-14 14" stroke="#f0637a" stroke-width="4" stroke-linecap="round"/><path d="M130 75l10 10" stroke="#45a9dc" stroke-width="6" stroke-linecap="round"/><path d="M138 30l4-6M144 38l7-2" stroke="#45bfe4" stroke-width="2.5" stroke-linecap="round"/><path d="M36 48h6M39 45v6M148 52h5M150.5 49.5v5" stroke="#8dd3ee" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const ILLUS_CAL=`<svg width="170" height="120" viewBox="0 0 170 120"><ellipse cx="85" cy="108" rx="60" ry="6" fill="#e3f2fa"/><rect x="45" y="18" width="80" height="80" rx="8" fill="#fff" stroke="#bfe1f3"/><rect x="45" y="18" width="80" height="18" rx="8" fill="#d7eefa"/><path d="M62 12v12M108 12v12" stroke="#45a9dc" stroke-width="4" stroke-linecap="round"/><g fill="#e3f2fa"><rect x="55" y="44" width="12" height="10" rx="2"/><rect x="72" y="44" width="12" height="10" rx="2"/><rect x="89" y="44" width="12" height="10" rx="2"/><rect x="106" y="44" width="10" height="10" rx="2"/><rect x="55" y="60" width="12" height="10" rx="2"/><rect x="89" y="60" width="12" height="10" rx="2"/><rect x="106" y="60" width="10" height="10" rx="2"/><rect x="55" y="76" width="12" height="10" rx="2"/><rect x="72" y="76" width="12" height="10" rx="2"/></g><rect x="72" y="60" width="12" height="10" rx="2" fill="#3ea36f"/><circle cx="124" cy="86" r="14" fill="#0b6fa4"/><path d="M124 80v12M118 86h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 92c4-14 10-18 16-12-2 6-8 12-16 12z" fill="#7fd9c9"/></svg>`;
+
+/* ---------- datos maestros ---------- */
+const ESPS=['Oncología médica','Cardiología','Medicina interna'];
+const W=(a,b)=>[a,b];
+const DOCS=[
+ {id:'paredes',name:'Dr. Luis Paredes Vega',esp:'Oncología médica',cons:'Consultorio 4 · piso 2',short:'Con. 4',sched:{1:W('08:00','13:00'),2:W('14:00','19:00'),3:W('08:00','13:00'),4:W('14:00','19:00'),5:W('08:00','13:00'),6:W('08:00','12:00')}},
+ {id:'mendoza',name:'Dra. Lucía Mendoza Arce',esp:'Oncología médica',cons:'Consultorio 6 · piso 2',short:'Con. 6',sched:{1:W('14:00','19:00'),2:W('08:00','13:00'),3:W('14:00','19:00'),4:W('08:00','13:00'),5:W('14:00','19:00')}},
+ {id:'salinas',name:'Dr. Jorge Salinas Cueto',esp:'Oncología médica',cons:'Consultorio 5 · piso 2',short:'Con. 5',sched:{1:W('08:00','13:00'),3:W('08:00','13:00'),5:W('14:00','19:00'),6:W('08:00','12:00')}},
+ {id:'lozano',name:'Dra. Carmen Lozano Ugarte',esp:'Oncología médica',cons:'Consultorio 2 · piso 1',short:'Con. 2',sched:{1:W('14:00','19:00'),2:W('14:00','19:00'),3:W('14:00','19:00'),4:W('14:00','19:00'),5:W('14:00','19:00')}},
+ {id:'chavez',name:'Dra. Silvia Chávez Ortiz',esp:'Oncología médica',cons:'Consultorio 7 · piso 2',short:'Con. 7',seguro:false,sched:{2:W('08:00','13:00'),4:W('08:00','13:00'),6:W('08:00','12:00')}},
+ {id:'quispe',name:'Dra. Ana Quispe Valdivia',esp:'Oncología médica',cons:'Consultorio 3 · piso 1',short:'Con. 3',sched:{1:W('08:00','13:00'),2:W('08:00','13:00'),3:W('08:00','13:00'),4:W('08:00','13:00'),5:W('08:00','13:00')}},
+ {id:'raul',name:'Dr. Raúl Mendoza Pinto',esp:'Oncología médica',cons:'Consultorio 8 · piso 3',short:'Con. 8',from:'2026-11-01',sched:{1:W('08:00','13:00'),2:W('08:00','13:00'),4:W('14:00','19:00'),5:W('08:00','13:00')}},
+ {id:'torres',name:'Dr. Martín Torres Lazo',esp:'Cardiología',cons:'Consultorio 11 · piso 3',short:'Con. 11',sched:{1:W('08:00','13:00'),2:W('14:00','19:00'),3:W('08:00','13:00'),4:W('14:00','19:00'),5:W('08:00','13:00')}},
+ {id:'rojas',name:'Dra. Paola Rojas Medina',esp:'Cardiología',cons:'Consultorio 12 · piso 3',short:'Con. 12',sched:{1:W('14:00','19:00'),3:W('14:00','19:00'),5:W('14:00','19:00'),6:W('08:00','12:00')}},
+ {id:'vela',name:'Dr. César Vela Ugarte',esp:'Medicina interna',cons:'Consultorio 1 · piso 1',short:'Con. 1',sched:{1:W('08:00','13:00'),2:W('08:00','13:00'),3:W('08:00','13:00'),4:W('08:00','13:00'),5:W('08:00','13:00'),6:W('08:00','12:00')}},
+];
+const DOC=Object.fromEntries(DOCS.map(d=>[d.id,d]));
+const BLOCKS=[
+ {doc:'*',date:'2026-10-08',tipo:'Feriado',motivo:'Combate de Angamos'},
+ {doc:'paredes',date:'2026-10-23',tipo:'Ausencia',motivo:'Congreso'},
+ {doc:'*',date:'2026-12-08',tipo:'Feriado',motivo:'Inmaculada Concepción'},
+ {doc:'*',date:'2026-12-25',tipo:'Feriado',motivo:'Navidad'},
+];
+const FIXED={'lozano|2026-10-05':['14:00','14:20','15:00','16:20','17:40','18:00'],'chavez|2026-10-06':['08:20','08:40','09:20','10:00','11:00','11:40','12:20']};
+const TARGETS={lozano:{'2026-10':{6:11,7:9,8:0,9:12}}};
+const PAREDES={ '2026-10':{1:14,2:13,3:9,5:15,6:12,7:15,9:13,10:7,12:10,13:9,14:12,15:8,16:10,17:5,19:6,20:4,21:7,22:3,23:5,24:2,26:2,27:1,28:3,29:0,30:1,31:0},
+ '2026-09':{1:13,2:15,3:12,4:14,5:11,7:15,8:12,9:14,10:11,11:13,12:10,14:14,15:11,16:13,17:15,18:12,19:12,21:13,22:15,23:12,24:14,25:11,26:11,28:12,29:14,30:11}};
+const MOTIVOS={'Oncología médica':['Control oncológico','Lectura de resultados','Consulta ambulatoria','Control post-quimioterapia','Interconsulta'],'Cardiología':['Control cardiológico','Lectura de resultados','Consulta ambulatoria','Evaluación prequirúrgica'],'Medicina interna':['Consulta ambulatoria','Control de crónicos','Lectura de resultados']};
+const SERVICIOS=['Consulta ambulatoria por médico especialista','Control por médico especialista','Lectura de resultados','Interconsulta'];
+const EXTRAS=[['Electrocardiograma',90],['Hemograma completo',35],['Marcador tumoral CA-125',120],['Ecografía abdominal',150],['Perfil hepático',65],['Curación ambulatoria',45]];
+const PRECIO={'Consulta ambulatoria por médico especialista':180,'Control por médico especialista':150,'Lectura de resultados':90,'Interconsulta':160};
+const CANALES=['App Detecta','Call center','WhatsApp','Web','Presencial'];
+const POOL=[['Carmen','Ríos','Paredes','F'],['Jorge','Salinas','Cueto','M'],['Lucía','Mendoza','Arce','F'],['Ana','Quispe','Valdivia','F'],['Rocío','Aguilar','Benites','F'],['Hugo','Salazar','Pinedo','M'],['Teresa','Campos','Ruiz','F'],['Víctor','Rojas','Medina','M'],['Martha','Huertas','Lozano','F'],['Raúl','Chávez','Ponce','M'],['Gloria','Paucar','Ramos','F'],['Luis','Ccahuana','Torres','M'],['Silvia','Ortiz','Galindo','F'],['Fernando','Baca','Morales','M'],['Patricia','León','Saavedra','F'],['Óscar','Villanueva','Puma','M'],['Norma','Espinoza','Rivas','F'],['Julio','Cárdenas','Soto','M'],['Elsa','Tapia','Huamaní','F'],['Manuel','Ríos','Gutiérrez','M'],['Rosa','Condori','Apaza','F'],['Alberto','Zegarra','Núñez','M'],['Juana','Mamani','Quispe','F'],['César','Lozada','Prado','M'],['Isabel','Cornejo','Vidal','F'],['Ricardo','Palomino','Reyes','M'],['Milagros','Sánchez','Inga','F'],['Walter','Gamarra','Díaz','M'],['Beatriz','Olivares','Peña','F'],['Ernesto','Farfán','Luna','M'],['Yolanda','Huamán','Cruz','F'],['Daniel','Arroyo','Meza','M']];
+const RENIEC_FAKE={'45879632':{nombres:'Martín Alonso',apP:'Quispe',apM:'Huamán',nac:'1967-03-14'},'78451236':{nombres:'Sofía Valeria',apP:'Torres',apM:'Quispe',nac:'2010-06-22'},'40125896':{nombres:'Carmen Rosa',apP:'Quispe',apM:'Rojas',nac:'1985-02-11'}};
+
+/* ---------- store ---------- */
+let ST;
+function initStore(){
+ ST={patients:{},appts:[],gen:{},seq:1,hcSeq:70230,admSeq:1520,arcSeq:230,ctSeq:4533,ordSeq:0,pool:[]};
+ const P=(o)=>{ST.patients[o.dni]=Object.assign({tipoDoc:'DNI',correo:'',direccion:'',distrito:'',cobertura:'Particular',aseguradora:'',poliza:''},o)};
+ const A=(o)=>{ST.appts.push(Object.assign({id:'C'+(ST.seq++),servicio:'Consulta ambulatoria por médico especialista',proviene:'Particular',canal:'App Detecta',estado:'Programada',reservadoEl:'2026-09-28'},o))};
+ P({dni:'08225497',nombres:'Rosa',apP:'Huamán',apM:'Salazar',nac:'1964-05-03',sexo:'F',hc:'66044',movil:'987 654 321',correo:'rosa.huaman@gmail.com',direccion:'Jr. Huiracocha 1820',distrito:'Jesús María',civil:'Casada',instruccion:'Secundaria',ocupacion:'Comerciante',telCasa:'01 4612233',contacto:{nombre:'Jorge Huamán (hijo)',tel:'945 112 334'},primeraConsulta:'2024-02-14',sensibles:{auth:true,fecha:'2024-02-14',religion:'Católica',sangre:'O+',discapacidad:'No'},review:{date:'2026-08-12',by:'Luis Ramos (ADM-03)'}});
+ A({dni:'08225497',doc:'paredes',date:TODAY,time:'10:20',conf:true,motivo:'Consulta ambulatoria'});
+ P({dni:'10293847',nombres:'Pedro',apP:'Flores',apM:'Ríos',nac:'1968-05-02',sexo:'M',hc:'58410',movil:'944 301 772',cobertura:'Seguro',aseguradora:'EPS Andina (ejemplo)',poliza:'RS-4471209'});
+ P({dni:'06655210',nombres:'José',apP:'Mendoza',apM:'Torres',nac:'1955-01-19',sexo:'M',hc:'61877',movil:'999 145 280',cobertura:'Seguro',aseguradora:'Seguros Cordillera (ejemplo)',poliza:'PS-1120934',plan:'Plan ambulatorio',review:{date:'2025-07-20',by:'Luis Ramos (ADM-03)'}});
+ A({dni:'06655210',doc:'paredes',date:TODAY,time:'11:00',proviene:'Seguro',motivo:'Consulta ambulatoria'});
+ A({dni:'06655210',doc:'paredes',date:TODAY,time:'12:20',proviene:'Seguro',canal:'Call center',servicio:'Lectura de resultados',motivo:'Lectura de resultados',reservadoEl:'2026-10-01'});
+ P({dni:'07655432',nombres:'Carla',apP:'Ñique',apM:'Vera',nac:'1981-09-08',sexo:'F',hc:'63015',movil:'951 223 008'});
+ A({dni:'07655432',doc:'paredes',date:TODAY,time:'10:00',estado:'Cancelada',motivo:'Control oncológico',cancel:{motivo:'Cancelada por la paciente desde la app',el:'2026-10-04',por:'App Detecta'}});
+ P({dni:'09134567',nombres:'Mario',apP:'Cárdenas',apM:'Ruiz',nac:'1962-03-14',sexo:'M',hc:'70112',movil:'987 002 119',dupe:{hc:'41288',doc:'CE 001845223',nombre:'Mario Cardenas Ruiz',nac:'14/03/1962',ultimo:'12/02/2019 · Emergencia',ok:false}});
+ A({dni:'09134567',doc:'paredes',date:TODAY,time:'11:40',canal:'Web',motivo:'Control oncológico',reservadoEl:'2026-10-02'});
+ P({dni:'08876543',nombres:'Elena',apP:'Vargas',apM:'Soto',nac:'1952-06-30',sexo:'F',hc:'60398',movil:'964 220 118',cobertura:'Seguro',aseguradora:'Vida Plena EPS (ejemplo)',poliza:'MP-8890312'});
+ A({dni:'08876543',doc:'paredes',date:TODAY,time:'09:40',canal:'Call center',estado:'Reprogramada',proviene:'Seguro',motivo:'Control oncológico',reservadoEl:'2026-09-25',reprog:{from:'2026-10-02',fromTime:'08:00',el:'2026-10-01',por:'WhatsApp'}});
+ // pacientes "de relleno" para agendas
+ const r=rng('pool');
+ POOL.forEach((n,i)=>{const dni=String(Math.floor(r()*9e7)+1e7).padStart(8,'0');const age=25+Math.floor(r()*55);const prov=r()<.55?'Seguro':r()<.7?'Particular':'Convenio';
+  P({dni,nombres:n[0],apP:n[1],apM:n[2],sexo:n[3],nac:`${2026-age}-${pad(1+Math.floor(r()*12))}-${pad(1+Math.floor(r()*27))}`,hc:String(52000+Math.floor(r()*16000)),movil:`9${Math.floor(r()*10)}${Math.floor(r()*10)} ${100+Math.floor(r()*899)} ${100+Math.floor(r()*899)}`,cobertura:prov,aseguradora:prov==='Seguro'?['EPS Andina (ejemplo)','Seguros Cordillera (ejemplo)','Vida Plena EPS (ejemplo)','Protege Salud (ejemplo)'][i%4]:''});
+  ST.pool.push(dni)});
+ Object.values(ST.patients).forEach(enrich);
+ ST.patients['08225497'].wa={auth:true,fecha:'2024-02-14',num:'987 654 321'};
+ ST.patients['08225497'].orders=[{n:'6317',date:'2026-08-24',items:['Hemograma completo','Urea','Creatinina','Glucosa'],doc:'Dr. Luis Paredes Vega'},{n:'0229',date:'2026-06-02',items:['Consulta médico especialista'],doc:'Dr. Luis Paredes Vega'},{n:'4959',date:'2026-05-23',items:['Hemograma completo','Creatinina','Perfil hepático'],doc:'Dr. Luis Paredes Vega'}];
+}
+const pat=dni=>ST.patients[dni];
+function enrich(p){const r=rng('en'+p.dni),pick=a=>a[1+Math.floor(r()*(a.length-1))];
+ const dflt={civil:pick(CIVIL),instruccion:pick(INSTR),ocupacion:['Docente','Comerciante','Ama de casa','Ingeniero(a)','Jubilado(a)','Contador(a)','Técnico(a)'][Math.floor(r()*7)],telCasa:`01 4${Math.floor(100000+r()*899999)}`,
+  correo:`${p.nombres}.${p.apP}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'')+'@gmail.com',direccion:'Av. Brasil '+(100+Math.floor(r()*3000)),distrito:'Jesús María',
+  primeraConsulta:`20${22+Math.floor(r()*4)}-0${1+Math.floor(r()*9)}-1${Math.floor(r()*9)}`,plan:p.cobertura==='Seguro'?'Plan ambulatorio':'',reniec:'ok'};
+ Object.keys(dflt).forEach(k=>{if(!p[k])p[k]=dflt[k]});
+ if(!p.contacto)p.contacto={nombre:`${POOL[Math.floor(r()*POOL.length)][0]} ${p.apP} (${['hijo(a)','esposo(a)','hermano(a)'][Math.floor(r()*3)]})`,tel:`9${Math.floor(10000000+r()*89999999)}`.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')};
+ if(!p.sensibles)p.sensibles={auth:r()<.8,fecha:p.primeraConsulta,religion:'Católica',sangre:pick(SANGRE),discapacidad:'No'};
+ if(!p.review)p.review={date:addDays(TODAY,-Math.floor(20+r()*300)),by:'Luis Ramos (ADM-03)'};}
+const appt=id=>ST.appts.find(a=>a.id===id);
+const fullName=p=>`${p.nombres} ${p.apP} ${p.apM||''}`.trim();
+const age=p=>{if(!p.nac)return '—';const b=D(p.nac),t=D(TODAY);let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
+const isActive=a=>['Programada','Reprogramada','Confirmada','Por reprogramar'].includes(a.estado)&&!a.admitted;
+const occupies=a=>a.estado!=='Cancelada';
+
+function slotsBetween(s,e){const out=[];for(let m=tmin(s);m<tmin(e);m+=20)out.push(mint(m));return out}
+function shift(docId,date){const d=DOC[docId];if(d.from&&date<d.from)return null;const sc=d.sched[D(date).getDay()];if(!sc)return null;return{start:sc[0],end:sc[1],slots:slotsBetween(sc[0],sc[1])}}
+const blockFor=(docId,date)=>BLOCKS.find(b=>b.date===date&&(b.doc==='*'||b.doc===docId));
+function targetCount(docId,date,cap){
+ const d=D(date),mk=date.slice(0,7);
+ if(docId==='paredes'&&PAREDES[mk])return Math.min(cap,PAREDES[mk][d.getDate()]??0);
+ const tm=TARGETS[docId]&&TARGETS[docId][mk];if(tm&&tm[d.getDate()]!=null)return Math.min(cap,tm[d.getDate()]);
+ const r=rng('t'+docId+date),diff=Math.round((d-D(TODAY))/864e5);let f;
+ if(diff<0)f=.7+r()*.3;else if(diff===0)f=.5+r()*.25;else f=Math.max(0,.92-diff*.022)+(r()-.5)*.3;
+ return Math.max(0,Math.min(cap,Math.round(cap*f)));
+}
+function ensureDay(docId,date){
+ const k=docId+'|'+date;if(ST.gen[k])return;ST.gen[k]=1;
+ const sh=shift(docId,date);if(!sh)return;const blk=blockFor(docId,date);if(blk&&blk.tipo==='Feriado')return;
+ const cap=sh.slots.length,target=targetCount(docId,date,cap);
+ const dayAppts=ST.appts.filter(a=>a.doc===docId&&a.date===date&&occupies(a));
+ const occ=new Set(dayAppts.map(a=>a.time)),used=new Set(dayAppts.map(a=>a.dni));
+ const fixed=FIXED[k];
+ let need=target-occ.size;if(!fixed&&need<=0)return;
+ const r=rng(k),free=fixed?fixed.filter(t=>!occ.has(t)):shuffle(sh.slots.filter(t=>!occ.has(t)),r).slice(0,need).sort();
+ const pool=shuffle(ST.pool.filter(d=>!used.has(d)),r);const esp=DOC[docId].esp;
+ free.forEach((t,i)=>{const p=pat(pool[i%pool.length]);let estado='Programada',llegada=null,x=r();
+  if(blk&&blk.tipo==='Ausencia')estado='Por reprogramar';
+  else if(date<TODAY){if(x<.1)estado='No-show';else{estado='Atendida';llegada=mint(tmin(t)-3-Math.floor(r()*14))}}
+  else if(date===TODAY){
+   if(t===sh.slots[0]&&tmin(t)<tmin(NOW))estado='No-show';
+   else if(tmin(t)<tmin('09:30')){if(x<.12)estado='No-show';else{estado='Atendida';llegada=mint(tmin(t)-4-Math.floor(r()*12))}}
+   else if(tmin(t)<tmin(NOW)){estado='Confirmada';llegada=mint(tmin(t)-6-Math.floor(r()*10))}
+   else if(tmin(t)<tmin('11:00')&&x<.5){estado='Confirmada';llegada=mint(Math.min(tmin(NOW)-2,tmin(t)-15-Math.floor(r()*20)))}
+  } else {estado=x<.1?'Reprogramada':x<.45?'Confirmada':'Programada'}
+  const mot=MOTIVOS[esp][Math.floor(r()*MOTIVOS[esp].length)];
+  ST.appts.push({id:'C'+(ST.seq++),dni:p.dni,doc:docId,date,time:t,estado,llegada,canal:CANALES[Math.floor(r()*4)],proviene:p.cobertura,motivo:mot,servicio:mot==='Lectura de resultados'?'Lectura de resultados':'Consulta ambulatoria por médico especialista',reservadoEl:addDays(date,-3-Math.floor(r()*12)),admitted:estado==='Atendida'||(estado==='Confirmada'&&!!llegada)});
+ });
+}
+function dayStats(docId,date){ensureDay(docId,date);const sh=shift(docId,date);if(!sh)return null;
+ const list=ST.appts.filter(a=>a.doc===docId&&a.date===date&&occupies(a));
+ return{cap:sh.slots.length,booked:list.length,pend:list.filter(a=>a.estado==='Por reprogramar').length,sh}}
+function freeSlots(docId,date){const sh=shift(docId,date);if(!sh||blockFor(docId,date)||date<TODAY)return[];ensureDay(docId,date);
+ const occ=new Set(ST.appts.filter(a=>a.doc===docId&&a.date===date&&occupies(a)).map(a=>a.time));
+ return sh.slots.filter(t=>!occ.has(t)&&(date>TODAY||tmin(t)>tmin(NOW)))}
+function monthDays(y,m){const n=new Date(y,m+1,0).getDate();return Array.from({length:n},(_,i)=>`${y}-${pad(m+1)}-${pad(i+1)}`)}
+function monthTotal(docId,y,m){let t=0;monthDays(y,m).forEach(d=>{const s=dayStats(docId,d);if(s)t+=s.booked});return t}
+function nextFree(docId){for(let i=0;i<45;i++){const d=addDays(TODAY,i);const f=freeSlots(docId,d);if(f.length)return{date:d,time:f[0]}}return null}
+
+/* ---------- estado de UI ---------- */
+let S;
+function initUI(){S={route:'month',railMin:false,agBack:null,code:'ADM-03a',search:{tipo:'DNI',doc:'',shown:null,err:''},wz:null,hc:null,done:null,ag:{esp:'Oncología médica',doc:'paredes',y:2026,m:9},day:null,ctx:null,modal:null,drawer:null,demoOpen:false}}
+
+/* ---------- componentes comunes ---------- */
+const userPill=()=>`<div class="user">${I.userSm}<div><b>${USER.name}</b><small>Cód. admisionista ${USER.code}</small></div></div>`;
+function pageHeader({title,sub,back,agenda=true}){
+ return `<div class="ph"><div>${back?`<button class="back" onclick="${back.fn}">${I.chevL} ${back.label}</button>`:''}<h1>${title}</h1><p class="sub">${sub}</p></div>
+ <div class="ph-r">${agenda?`<button class="btn-o sm" onclick="A.openAgenda()">${I.cal} Agenda médica</button>`:''}${userPill()}</div></div>`}
+let menuSeq=0;
+function kebab(items){const id='m'+(++menuSeq);return `<div class="kb"><button class="kb-btn" onclick="A.menu(event,'${id}')">⋮</button><div class="menu" id="${id}">${items.map(i=>`<button class="${i.danger?'danger':''}" onclick="${i.fn}">${i.icon||''}${i.label}</button>`).join('')}</div></div>`}
+function canalChip(c){return `<span class="badge ${c==='App Detecta'?'b-cy':c==='Presencial'?'b-gray':'b-blue'}">${c}</span>`}
+function estadoChip(a,ctx){
+ if(ctx==='search'&&a.date===TODAY){
+  if(a.admitted&&a.estado==='Confirmada')return `<span class="st st-blue">Admitida</span>`;
+  if(['Programada','Reprogramada','Confirmada'].includes(a.estado))return `<span class="st st-green">Por atender</span>`;
+ }
+ const m={Programada:'st-blue',Confirmada:'st-green',Atendida:'st-gray','No-show':'st-red',Cancelada:'st-red',Reprogramada:'st-orange','Por reprogramar':'st-purple'};
+ const label=a.estado==='Cancelada'?'Cancelado':a.estado;
+ return `<span class="st ${m[a.estado]}">${label}</span>`}
+
+/* ---------- vista: búsqueda (ADM-01) ---------- */
+function vSearch(){
+ S.code='ADM-01';
+ const s=S.search;
+ let html=pageHeader({title:'Admisión ambulatoria',sub:'Busca al paciente por su documento para iniciar la atención'});
+ if(S.ctx)html+=ctxBanner();
+ html+=`<section class="card"><h2>Buscar paciente</h2><div class="search-row">
+  <label class="fld" style="width:205px"><span>Tipo de documento</span><select id="tipo" onchange="S.search.tipo=this.value">${['DNI','CE','Pasaporte'].map(o=>`<option ${o===s.tipo?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label class="fld grow"><span>N° de documento <i class="req">*</i></span><div class="inp-icon">${I.search}<input id="doc" value="${esc(s.doc)}" placeholder="Ingresa el número de documento" oninput="S.search.doc=this.value" onkeydown="if(event.key==='Enter')A.search()" autocomplete="off"></div></label>
+  <button class="btn lg" onclick="A.search()">Buscar</button></div>${s.err?`<div class="err">${s.err}</div>`:''}</section>`;
+ if(s.shown)html+=`<section class="card">${vResult(s.shown)}</section>`;
+ return html;
+}
+function vResult(dni){
+ const p=pat(dni);
+ if(!p){S.code='ADM-01g';return `<div class="empty">${ILLUS}<h3>No encontramos un paciente con ${S.search.tipo} ${esc(dni)}</h3><p>Para agendarle una cita, primero registra al paciente y crea su historia clínica.</p><div class="row"><button class="btn-o" onclick="A.clearSearch()">Buscar otro documento</button><button class="btn" onclick="A.goHC('${esc(dni)}')">Registrar paciente</button></div></div>`}
+ if(p.dupe&&!p.dupe.ok){S.code='ADM-01m';return vDupe(p)}
+ const today=ST.appts.filter(a=>a.dni===dni&&a.date===TODAY).sort((a,b)=>a.time.localeCompare(b.time));
+ const active=today.filter(isActive);
+ const upcoming=ST.appts.filter(a=>a.dni===dni&&a.date>TODAY&&occupies(a)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(!p.hc){S.code='ADM-01 · sin HC';return vNeedHC(p)}
+ if(!today.length){S.code='ADM-01f';return vNoAppt(p,upcoming)}
+ S.code=today.length>1?'ADM-01j':(['Cancelada','No-show'].includes(today[0].estado)?'ADM-01l':'ADM-01d');
+ const badges=`${active.length?'<span class="badge b-green">Con reserva</span>':''}${p.hc?`<span class="hc-tag">HC ${p.hc}</span>`:'<span class="badge b-orange">Sin historia clínica</span>'}`;
+ let h=patHead(p,badges)+today.map(a=>apptRow(a,p)).join('');
+ if(!active.length&&!today.some(a=>a.admitted)){
+  h+=`<div class="alert info">${I.info}<div><b>No hay una reserva vigente para hoy</b>La reserva de hoy fue ${today[0].estado==='Cancelada'?'cancelada':'marcada como no-show'}${today[0].cancel?' · '+esc(today[0].cancel.motivo):''}. Si el paciente desea atenderse, regístrale una cita presencial.</div></div><div class="actions"><button class="btn" onclick="A.walkIn('${dni}')">Registrar cita presencial</button></div>`;
+ }
+ if(upcoming.length)h+=upcomingList(upcoming);
+ return h;
+}
+function patHead(p,badges){return `<div class="pat-head"><div class="avatar">${I.user}</div><div><div class="pat-name">${esc(fullName(p))}</div><div class="pat-meta">${p.tipoDoc} ${p.dni} · ${p.hc?`${age(p)} años · HC ${p.hc}`:'Paciente nuevo'}</div></div><div class="badges">${badges}</div></div>`}
+function apptRow(a,p){
+ const d=DOC[a.doc];let act='';
+ if(isActive(a)&&p.hc)act=`<button class="soft" onclick="A.startAdmission('${a.id}')">Continuar admisión</button>${kebab([{label:'Reprogramar',icon:I.undo,fn:`A.openReprog('${a.id}')`},{label:'Cancelar cita',icon:I.trash,fn:`A.openCancel('${a.id}')`,danger:true}])}`;
+ else if(a.admitted&&a.estado==='Confirmada')act=`<button class="soft" onclick="A.showTicket('${a.id}')">${I.print} Ver ticket</button>`;
+ return `<div class="appt-row"><div class="cell"><label>Fecha y hora</label><b>${fmtShort(a.date)} · ${ampm(a.time)}</b></div><div class="cell"><label>Médico</label><b>${d.name}</b></div><div class="cell"><label>Especialidad</label><b>${d.esp}</b></div><div class="cell"><label>Servicio</label><b>${a.motivo}</b></div><div class="cell"><label>Estado</label>${estadoChip(a,'search')}</div><div class="cell"><label>Canal</label>${canalChip(a.canal)}</div><div class="row-act">${act}</div></div>`}
+function upcomingList(list){return `<div class="sec-t">Próximas citas</div>`+list.map(a=>{const d=DOC[a.doc];return `<div class="appt-row"><div class="cell"><label>Fecha y hora</label><b>${fmtShort(a.date)} · ${ampm(a.time)}</b></div><div class="cell"><label>Médico</label><b>${d.name}</b></div><div class="cell"><label>Especialidad</label><b>${d.esp}</b></div><div class="cell"><label>Servicio</label><b>${a.motivo}</b></div><div class="cell"><label>Estado</label>${estadoChip(a)}</div><div class="cell"><label>Canal</label>${canalChip(a.canal)}</div><div class="row-act">${kebab([{label:'Reprogramar',icon:I.undo,fn:`A.openReprog('${a.id}')`},{label:'Cancelar cita',icon:I.trash,fn:`A.openCancel('${a.id}')`,danger:true}])}</div></div>`}).join('')}
+function vNeedHC(p){return patHead(p,'<span class="badge b-orange">Sin historia clínica</span>')+`<div class="alert warn">${I.warn}<div><b>El paciente aún no tiene historia clínica</b>Créala para poder registrarle citas.</div></div><div class="actions"><button class="btn" onclick="A.goHC('${p.dni}')">Registrar historia clínica</button></div>`}
+function vNoAppt(p,upcoming){
+ const right=`<span class="muted" style="font-size:12px;color:#3d4a55">Sin reserva para hoy</span>${p.hc?`<span class="hc-tag">HC ${p.hc}</span>`:'<span class="badge b-orange">Sin historia clínica</span>'}`;
+ return patHead(p,right)+`<div class="empty">${ILLUS}<p style="margin-top:14px">El paciente no tiene una cita reservada para hoy. Regístrale una cita presencial con un médico disponible.</p><button class="btn" onclick="A.walkIn('${p.dni}')">Registrar cita presencial</button></div>`+(upcoming.length?upcomingList(upcoming):'')}
+function vDupe(p){const d=p.dupe;
+ return patHead(p,`<span class="badge b-orange">${d.sent?'En revisión por Archivo':'Posible HC duplicada'}</span><span class="hc-tag">HC ${p.hc}</span>`)+
+ `<div class="alert warn">${I.warn}<div><b>Encontramos otra historia clínica que podría ser del mismo paciente</b>Coinciden nombre y fecha de nacimiento, pero con otro documento. Deriva el caso a Archivo para que lo revise; puedes continuar la admisión con la HC del DNI buscado.</div></div>
+ <div style="border:1px solid #e3e9ee;border-radius:12px;overflow:hidden"><table class="svc"><thead><tr style="background:#f5f8fa"><th>HC</th><th>Documento</th><th>Nombre</th><th>Fecha de nacimiento</th><th>Último registro</th><th>Coincidencia</th></tr></thead><tbody>
+ <tr><td>HC ${p.hc}</td><td>DNI ${p.dni}</td><td>${esc(fullName(p))}</td><td>${fmtDM(p.nac)}</td><td>—</td><td><span class="st st-green">Documento exacto</span></td></tr>
+ <tr><td>HC ${d.hc}</td><td>${d.doc}</td><td>${d.nombre}</td><td>${d.nac}</td><td>${d.ultimo}</td><td><span class="st st-orange">Nombre y fecha de nac.</span></td></tr></tbody></table></div>
+ ${d.sent?`<div class="alert ok">${I.check}<div><b>Caso derivado a Archivo · ${d.sent}</b>Archivo revisará y fusionará las historias si corresponde. Puedes continuar con la admisión.</div></div>`:''}
+ <div class="actions">${d.sent?'':`<button class="btn-o" onclick="A.openArchivo('${p.dni}')">Derivar a Archivo</button>`}<button class="btn" onclick="A.dupeContinue('${p.dni}')">Continuar con HC ${p.hc}</button></div>`}
+function ctxBanner(){const c=S.ctx;const p=pat(c.dni);return `<div class="ctx">${I.cal}<div>Registrando cita presencial para <b>${p?esc(fullName(p)):'paciente nuevo'}</b> · ${S.search.tipo} ${c.dni}. Elige médico, día y un horario libre.</div><button onclick="A.cancelCtx()">Cancelar</button></div>`}
+
+/* ---------- vista: admisión de cita (ADM-02) ---------- */
+const STEPS=['Cita','Paciente','Servicios','Consentimiento'];
+function stepper(cur,locked){return `<div class="stepper">${STEPS.map((s,i)=>{const n=i+1,cls=n===cur?'on':n<cur?'done':'';return `${i?'<div class="step-line"></div>':''}<button class="step ${cls}" ${n<cur&&!locked?`onclick="A.goStep(${n})"`:''}><i>${n<cur?'✓':n}</i>${s}</button>`}).join('')}</div>`}
+function sideCard(p,a){const d=DOC[a.doc];
+ return `<aside class="card side" style="padding:24px"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">${I.user}</div><div><b style="font-weight:600">${esc(fullName(p))}</b><div class="muted" style="font-size:12px">${p.hc?'Paciente continuador':'Paciente nuevo'}</div></div></div>
+ <div style="margin-top:12px">${p.hc?`<span class="badge b-green">HC ${p.hc}</span>`:'<span class="badge b-orange">Sin historia clínica</span>'}</div><hr>
+ <div class="rows"><div><span>${p.tipoDoc}</span><b>${p.dni}</b></div>${p.hc?`<div><span>Edad</span><b>${age(p)} años</b></div><div><span>N° HC</span><b>${p.hc}</b></div>`:''}<div><span>Móvil</span><b>${p.movil||'—'}</b></div><div><span>Cobertura</span><b>${S.wz&&S.wz.d?S.wz.d.cobertura:(p.cobertura)}</b></div></div>
+ ${S.wz.step>1?`<hr><div class="rows"><div><span>Cita</span><b>${fmtShort(a.date)} · ${ampm(a.time)}</b></div><div><span>Médico</span><b style="text-align:right">${d.name}</b></div><div><span>Consultorio</span><b>${d.short}</b></div></div>`:''}
+ ${!p.hc?`<div class="alert warn" style="margin-bottom:0">${I.warn}<div><b>Falta la historia clínica</b>Regístrala para continuar.</div></div>`:''}</aside>`}
+function vWizard(){
+ const a=appt(S.wz.id),p=pat(a.dni),d=DOC[a.doc],st=S.wz.step;
+ S.code=st===1?(a.reprog?'ADM-02c':'ADM-02a'):'ADM-02'+' · paso '+st;
+ let body='';
+ if(st===1){
+  const sub=a.reprog?`Reservada el ${fmtDM(a.reservadoEl)} · reprogramada el ${fmtDM(a.reprog.el)} por ${a.reprog.por}`:`Reservada el ${fmtDM(a.reservadoEl)} · los datos vienen del canal de origen`;
+  const est=a.estado==='Reprogramada'?'<span class="badge b-orange">Reprogramada</span>':a.conf?'<span class="badge b-green">Confirmada</span>':'<span class="badge b-blue">Programada</span>';
+  const ro=(l,v)=>`<div class="ro"><label>${l}</label><div>${v}</div></div>`;
+  body=`<section class="card"><div class="card-h"><div><h2>Datos de la reserva</h2><small>${sub}</small></div><div class="badges">${canalChip(a.canal)}${est}</div></div>
+  <div class="grid2">${ro('Fecha',fmtDate(a.date))}${ro('Hora',ampm(a.time))}${ro('Médico',d.name)}${ro('Especialidad',d.esp)}${ro('Servicio',a.servicio)}${ro('Consultorio',d.cons)}</div>
+  ${a.reprog?`<div class="alert info">${I.info}<div><b>Cita reprogramada</b>Fecha anterior: ${fmtDate(a.reprog.from).toLowerCase()} · ${ampm(a.reprog.fromTime)}. ${p.sexo==='F'?'La paciente':'El paciente'} la reprogramó por ${a.reprog.por}; el horario anterior ya se liberó.</div></div>`:''}
+  <div class="actions"><button class="link" onclick="A.openCancel('${a.id}')">Cancelar cita</button><button class="btn-o" onclick="A.openReprog('${a.id}')">Reprogramar</button><button class="btn" onclick="A.goStep(2)">Continuar</button></div></section>`;
+ }
+ if(st===2){body=vReview(a,p)}
+ if(st===3){body=S.wz.sub==='servicios'?vServicios(a,p):vAtencion(a,p)}
+ if(st===4){body=vConsent(a,p)}
+ const hd=st===4?{title:'Recordatorios por WhatsApp',sub:`${esc(fullName(p))} · ${p.representante&&age(p)<18?'menor de edad · consulta al representante legal':`HC ${p.hc} · `+(p.wa&&p.wa.auth&&!(S.wz.cons&&S.wz.cons.revoke)?'autorización vigente':'consulta al paciente')}`,back:{label:'Volver a la cita',fn:'A.goStep(1)'}}:st===3?hd3(p):st===2?{title:'Datos del paciente',sub:`${esc(fullName(p))} · HC ${p.hc} · ${reviewInfo(p).stale?'revisa sus datos antes de continuar':'verifica que sus datos sigan vigentes'}`,back:{label:'Volver a la cita',fn:'A.goStep(1)'}}:{title:'Admisión de cita',sub:st===1?'Revisa la reserva precargada antes de continuar':'Completa la admisión del paciente',back:{label:'Volver a la búsqueda',fn:'A.backToSearch()'}};
+ return pageHeader(hd)+stepper(st,!!S.wz.edit)+`<div class="wz"><div>${body}</div>${st===2||(st===3&&S.wz.sub!=='servicios')?citaCard(a,p):st>=3?payCard(S.wz):sideCard(p,a)}</div>`;
+}
+/* ---------- ADM-11 · consentimiento para recordatorios por WhatsApp ---------- */
+function consInit(w,p){if(w.cons)return;const rep=p.representante&&age(p)<18?p.representante:null;
+ w.cons={num:rep?rep.movil:(p.wa&&p.wa.num)||p.movil||'',resp:null,revoke:false,rep}}
+function vConsent(a,p){const w=S.wz;consInit(w,p);const c=w.cons,rep=c.rep,art=p.sexo==='F'?'La paciente':'El paciente';
+ const wa=sv('<path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-.9.8a4 4 0 0 1-2.2-2.2l.8-.9-1-2L9 9.5z"/>',18);
+ if(p.wa&&p.wa.auth&&!c.revoke){S.code='ADM-11c';
+  return `<section class="card hc-c"><div class="hc-h"><span style="color:#3d4a55;display:inline-flex">${wa}</span><b>Consentimiento para recordatorios</b><span class="badge b-green">Autorizado el ${fmtDM(p.wa.fecha)}</span></div>
+  <div style="max-width:300px">${roBox('WhatsApp registrado',p.wa.num||p.movil)}</div><p class="hint">Si cambió de número, actualízalo en los datos del paciente</p>
+  <div class="alert ok"><span class="okdot">${I.check}</span><div><b>${art} ya autorizó los recordatorios</b>Se programará el recordatorio de 24 h para sus próximas citas. No es necesario volver a preguntar.</div></div>
+  <button class="link" style="padding:2px 0;font-size:12.5px" onclick="A.consRevoke()">${art} desea retirar su autorización</button></section>
+  <div class="actions"><button class="btn-o" onclick="A.goStep(3)">Volver</button><button class="btn" onclick="A.consContinue()">Continuar al cobro</button></div>`}
+ S.code=rep?'ADM-11d':c.resp==='no'?'ADM-11b':'ADM-11a';
+ const who=rep?'representante':'paciente',first=p.nombres.split(' ')[0];
+ const txt=rep?`Le enviaremos los recordatorios de las citas de ${esc(first)} e indicaciones (ayuno, documentos, ubicación del consultorio) por WhatsApp. Sus datos se usarán solo para eso y puede retirar su autorización cuando quiera. ¿Acepta?`
+  :`Le enviaremos recordatorios de sus citas e indicaciones (ayuno, documentos, ubicación del consultorio) por WhatsApp. Sus datos se usarán solo para eso y puede retirar su autorización cuando quiera. ¿Acepta?`;
+ const ok=c.resp&&(c.resp==='no'||/^9\d{8}$/.test(String(c.num).replace(/\s/g,'')));
+ return `<section class="card hc-c"><div class="hc-h"><span style="color:#3d4a55;display:inline-flex">${wa}</span><b>Consentimiento para recordatorios</b>${rep?'<span class="badge b-orange">Responde el representante legal</span>':''}</div>
+ ${c.revoke?`<div class="alert warn" style="margin-top:0">${I.warn}<div><b>Retiro de autorización</b>Confirma con ${art.toLowerCase()} y marca "No acepta" para dejar de enviarle recordatorios.</div></div>`:''}
+ <div class="read-box"><small>Lee al ${who}:</small>${txt}</div>
+ <label class="fld" style="max-width:300px;margin-top:16px"><span>WhatsApp del ${who} <i class="req">*</i></span><input value="${esc(c.num)}" placeholder="9 dígitos" oninput="A.consNum(this.value)"></label>
+ <p class="hint">${rep?esc(`${rep.nombre.split(', ').reverse().join(' ')} (${(rep.parentesco||'').toLowerCase()})`):'Tomado de la HC · puedes corregirlo'}</p>
+ <p class="q">¿El ${rep?'representante legal':'paciente'} acepta?</p>
+ <div class="radio-inline"><label><input type="radio" name="wa" ${c.resp==='si'?'checked':''} onchange="A.consResp('si')"> Acepta recibir recordatorios</label><label><input type="radio" name="wa" ${c.resp==='no'?'checked':''} onchange="A.consResp('no')"> No acepta</label></div>
+ ${c.resp==='no'?`<div class="alert info" style="margin-bottom:0">${I.info}<div><b>La cita quedará sin recordatorios</b>Admisión verificará la llegada del paciente sin confirmación previa. Se volverá a preguntar en su próxima admisión.</div></div>`:''}
+ <p class="err" id="cons-err" style="display:none">Ingresa un WhatsApp de 9 dígitos que empiece con 9.</p></section>
+ <div class="actions"><button class="btn-o" onclick="A.goStep(3)">Volver</button><button class="btn" id="cons-go" ${ok?'':'disabled'} onclick="A.consContinue()">Continuar al cobro</button></div>`}
+
+/* ---------- ADM-08 / 09 / 10 · paso 3: atención y servicios ---------- */
+const FIJO=['500162','500170'];
+const PROVS={Laboratorio:['Laboratorio clínico Detecta','Laboratorio externo aliado (convenio)'],'Imágenes':['Imágenes Detecta','Centro de imágenes aliado'],Nutrición:['Lic. Paola Ruiz (Nutrición)','Lic. Andrea Soto (Nutrición)'],Procedimiento:['Tópico de enfermería','Dr. Martín Torres Lazo (Cardiología)']};
+const CATALOG=[
+ {code:'500162',name:'Consulta médico especialista',cat:'Consulta',price:82.60,avail:true},
+ {code:'500170',name:'Lectura de resultados',cat:'Consulta',price:45.00,avail:true},
+ {code:'500132',name:'Evaluación nutricional antropométrica',cat:'Consulta',pg:'Nutrición',price:55.00,avail:true},
+ {code:'300101',name:'Hemograma completo',cat:'Laboratorio',price:25.00,avail:true},
+ {code:'300145',name:'Hemoglobina glicosilada (HbA1c)',cat:'Laboratorio',price:48.00,avail:true,covered:false},
+ {code:'300190',name:'Hemocultivo',cat:'Laboratorio',price:120.00,avail:false,next:'viernes 23/10 desde las 07:00',nextShort:'23/10',why:'Laboratorio sin cupo para hoy'},
+ {code:'300110',name:'Glucosa',cat:'Laboratorio',price:12.00,avail:true},
+ {code:'300112',name:'Urea',cat:'Laboratorio',price:14.00,avail:true},
+ {code:'300113',name:'Creatinina',cat:'Laboratorio',price:15.00,avail:true},
+ {code:'300120',name:'Perfil hepático',cat:'Laboratorio',price:65.00,avail:true},
+ {code:'300150',name:'Marcador tumoral CA-125',cat:'Laboratorio',price:120.00,avail:true},
+ {code:'400210',name:'Ecografía abdominal',cat:'Imágenes',price:150.00,avail:true},
+ {code:'400230',name:'Mamografía bilateral',cat:'Imágenes',price:180.00,avail:true},
+ {code:'400250',name:'Tomografía de tórax con contraste',cat:'Imágenes',price:650.00,avail:false,next:'martes 06/10 desde las 08:00',nextShort:'06/10',why:'Tomógrafo en mantenimiento'},
+ {code:'600110',name:'Electrocardiograma',cat:'Procedimiento',price:90.00,avail:true},
+ {code:'600140',name:'Curación ambulatoria',cat:'Procedimiento',price:45.00,avail:true,covered:false},
+];
+const CAT=Object.fromEntries(CATALOG.map(x=>[x.code,x]));
+const CATN=Object.fromEntries(CATALOG.map(x=>[x.name,x]));
+function provOptions(it,a){if(it.cat==='Consulta'&&!it.pg){const d=DOC[a.doc];return [d.name,...DOCS.filter(x=>x.esp===d.esp&&x.id!==d.id).map(x=>x.name)]}return PROVS[it.pg||it.cat]}
+function citaItem(a){const it=a.servicio==='Lectura de resultados'?CAT['500170']:CAT['500162'];const d=DOC[a.doc];return{code:it.code,name:it.name,cat:it.cat,price:it.price,qty:1,prov:d.name,ref:d.name,origin:'cita'}}
+function mkItem(code,a,origin,extra){const it=CAT[code];return Object.assign({code,name:it.name,cat:it.cat,price:it.price,qty:1,prov:provOptions(it,a)[0],ref:DOC[a.doc].name,origin:origin||'add',covered:it.covered!==false},extra||{})}
+const r2=n=>Math.round(n*100)/100;
+function payCalc(w){const at=w.att||{cobertura:w.d.cobertura},seg=at.cobertura==='Seguro',ded=+at.ded||0,fijo=+at.fijo||0,vr=+at.var||0;
+ let total=0,cubre=0,cop=0,part=0,desc=0;
+ const rows=w.d.services.map(it=>{const t=it.price*it.qty;total+=t;let c=null;
+  if(seg){if(it.covered===false)part+=t;else{c=r2(FIJO.includes(it.code)?Math.min(t,fijo*it.qty):t*vr/100);cop+=c;cubre+=t-c}}
+  return{cop:c}});
+ if(seg&&ded>0){const x=Math.min(ded,cubre);cop+=x;cubre-=x}
+ if(at.cobertura==='Convenio')desc=r2(total*.3);
+ const base=r2(total/1.18);
+ return{rows,total:r2(total),base,igv:r2(total-base),cubre:r2(cubre),cop:r2(cop),part:r2(part),desc,neto:r2(seg?cop+part:total-desc)}}
+function totals(){const c=payCalc(S.wz);return{sub:c.total,cubre:c.cubre+c.desc,paga:c.neto,nota:''}}
+const asegShort=p=>(p.aseguradora||'seguro').replace(' (ejemplo)','');
+function hd3(p){const w=S.wz,at=w.att||{},back={label:'Volver a la cita',fn:'A.goStep(1)'};
+ if(w.sub==='servicios')return{title:'Servicios de la atención',sub:`${esc(fullName(p))} · HC ${p.hc} · ${at.cobertura==='Seguro'?'Seguro '+(p.aseguradora||''):at.cobertura}`,back};
+ return{title:'Datos de la atención',sub:`${esc(fullName(p))} · HC ${p.hc} · confirma el tipo de atención y la cobertura`,back}}
+const redBadge=t=>`<span class="badge" style="background:#ef6b6b;color:#fff">${t}</span>`;
+function vAtencion(a,p){const w=S.wz,at=w.att,d=DOC[a.doc],seg=at.cobertura==='Seguro',st=at.status;
+ S.code=seg?(st==='expired'?'ADM-08d':st==='down'?'ADM-08c':at.carta==='si'?'ADM-08e':'ADM-08b'):'ADM-08a';
+ let h=`<section class="card hc-c"><div class="hc-h"><b>Atención</b></div><div class="grid2">${roBox('Paciente',`${fullName(p)} · HC ${p.hc}`)}${roBox('Médico',`${d.name} · ${d.esp}`)}${roBox('Tipo de atención','Ambulatorio')}${inp('at','tipoPac','Tipo de paciente',{req:true,opts:['Clínica','Programa oncológico','Chequeo preventivo','Convenio empresa']})}</div></section>`;
+ let c='';
+ if(!seg){c=`<div class="hc-h"><b>Cobertura</b><span style="font-size:12px;color:#3d4a55">${at.cobertura}</span>${at.fromExpired?'<span class="badge b-orange">Seguro no vigente · paga el 100%</span>':''}</div><div class="grid2">${roBox('Cobertura',at.cobertura)}${inp('at','docEmit','Documento a emitir',{req:true,opts:at.cobertura==='Convenio'?['Factura a empresa','Boleta']:['Boleta','Factura']})}</div>`}
+ else{
+  const sb=st==='ok'?'<span class="badge b-green">Validado con la aseguradora</span>':st==='down'?redBadge('Sin validación de la aseguradora')+'<button class="link" style="padding:0 4px;font-size:12.5px" onclick="A.atRetry()">Reintentar validación</button>':redBadge('Afiliación no vigente');
+  c=`<div class="hc-h"><b>Cobertura</b><span class="badge b-blue">Seguro</span>${sb}</div>`;
+  if(st==='down')c+=`<div class="alert warn" style="margin-top:0">${I.warn}<div><b>No pudimos validar con la aseguradora</b>Ingresa el deducible y los copagos de la autorización física. La atención quedará marcada para conciliación con la aseguradora.</div></div>`;
+  c+=`<div class="grid3">${roBox('Aseguradora',p.aseguradora||'—')}${st==='down'?inp('at','plan','Plan',{req:true,opts:['','Plan Salud Total','Plan ambulatorio','Plan oncológico']}):roBox('Plan',at.plan)}${roBox('Código de afiliado',at.codAf)}</div>`;
+  if(st==='expired')c+=`<div class="alert danger">${I.warn}<div><b>La afiliación al plan venció el 30/09/2026</b>La aseguradora no cubrirá esta atención. Puedes atenderlo como particular (paga el 100%) o reprogramar la cita cuando regularice su seguro.</div></div>`;
+  else{
+   c+=`<div class="grid2" style="margin-top:14px;align-items:start">${inp('at','orden','N° de orden / autorización',{req:true,ph:'Ej. ORD-2026-000000'})}<div class="fld"><span>¿El paciente presenta carta de garantía?</span><div class="radio-inline" style="height:42px"><label><input type="radio" name="carta" ${at.carta!=='si'?'checked':''} onchange="A.atSet('carta','no',1)"> No</label><label><input type="radio" name="carta" ${at.carta==='si'?'checked':''} onchange="A.atSet('carta','si',1)"> Sí, adjuntará su carta</label></div></div></div>`;
+   if(at.carta==='si'){const clip=sv('<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',16),up=sv('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',15);
+    c+=`<div class="carta"><div class="grid3">${inp('at','cartaN','N° de carta de garantía',{req:true,ph:'CG-2026-000000'})}${inp('at','cartaImp','Importe aprobado (S/)',{req:true,ph:'0.00'})}${inp('at','cartaVig','Vigente hasta',{req:true,type:'date'})}</div>
+    ${at.file?`<div class="file-row">${clip}<div class="grow"><b>${at.file}</b><small>PDF · 240 KB · subido hoy ${NOW}</small></div><button class="link" onclick="A.toast('Vista previa de la carta (simulada)')">Ver</button><button class="trash" onclick="A.atSet('file',null,1)">${I.trash}</button></div><button class="link up" onclick="A.atFile()">${up} Reemplazar archivo · PDF o imagen, máx. 10 MB</button>`
+    :`<button class="file-drop" onclick="A.atFile()">${up} Adjuntar carta de garantía · PDF o imagen, máx. 10 MB</button>`}</div>`}
+   const ed=st==='down';
+   c+=`<div class="grid3" style="margin-top:14px">${ed?inp('at','ded','Deducible (S/)',{req:true,ph:'0.00'})+inp('at','fijo','Copago fijo (S/)',{req:true,ph:'0.00'})+inp('at','var','Copago variable (%)',{req:true,ph:'0.00'}):roBox('Deducible (S/)',(+at.ded).toFixed(2))+roBox('Copago fijo (S/)',(+at.fijo).toFixed(2))+roBox('Copago variable (%)',at.var)}</div>
+   <div style="margin-top:14px">${inp('at','docEmit','Documento a emitir',{req:true,opts:['Factura a aseguradora + boleta copago','Factura a aseguradora + factura copago']})}</div>`}
+ }
+ h+=`<section class="card hc-c">${c}</section>`;
+ if(S.err)h+=`<div class="alert danger" style="margin-top:0">${I.warn}<div><b>Faltan datos de la cobertura</b>${S.err}</div></div>`;
+ h+=seg&&st==='expired'?`<div class="actions"><button class="btn-o" onclick="A.openReprog('${a.id}')">Reprogramar cita</button><button class="btn" onclick="A.atParticular()">Atender como particular</button></div>`
+  :`<div class="actions"><button class="btn-o" onclick="A.goStep(2)">Volver</button><button class="btn" onclick="A.toServicios()">Continuar a servicios</button></div>`;
+ return h}
+function svcResults(q){const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();q=q.trim();return CATALOG.filter(x=>n(x.name).includes(n(q))||x.code.startsWith(q)||n(x.cat).startsWith(n(q))).slice(0,8)}
+function ddHTML(){const w=S.wz;if(!w.sOpen||!w.q.trim())return '';const res=svcResults(w.q),seg=w.att.cobertura==='Seguro';
+ if(!res.length)return `<div class="dd"><div class="dd-f" style="border:0">Sin resultados para "${esc(w.q)}"</div></div>`;
+ return `<div class="dd">${res.map((x,i)=>`<button class="dd-it ${i===w.si?'on':''} ${x.avail?'':'na'}" onmousedown="event.preventDefault();A.svcPick('${x.code}')"><span class="dd-c">${x.code}</span><div class="grow"><b>${x.name}</b><small class="${x.avail?'':'red'}">${x.cat} · ${x.avail?'Disponible hoy':'No disponible hoy'}</small></div>${seg?(x.covered===false?'<span class="badge b-orange">No cubierto · particular</span>':'<span class="badge b-green">Cubierto</span>'):''}<b class="dd-p">${money(x.price)}</b></button>`).join('')}<div class="dd-f">${res.length} resultado${res.length>1?'s':''} · usa las flechas para navegar y Enter para agregar</div></div>`}
+function vServicios(a,p){const w=S.wz,at=w.att,seg=at.cobertura==='Seguro',c=payCalc(w);
+ const nc=w.d.services.filter(x=>seg&&x.covered===false);
+ S.code=S.modal&&S.modal.type==='svc'?'ADM-10a':w.unavail?'ADM-09c':w.sOpen&&w.q?'ADM-09b':w.histOpen?'ADM-09f':nc.length?'ADM-09d':seg?'ADM-09a':'ADM-09e';
+ const un=w.unavail&&CAT[w.unavail];
+ const rows=w.d.services.map((it,i)=>{const r=c.rows[i],ncv=seg&&it.covered===false;
+  return `<tr class="${ncv?'nc':''}"><td>${it.code}</td><td><b class="sv-n">${it.name}</b><small class="${ncv?'nc-t':''}">${ncv?'No cubierto · se cobra como particular':it.origin==='cita'?'Agregado desde la cita':it.origin==='hist'?'Desde el historial':'Disponible hoy'}</small></td><td>${esc(it.prov)}</td><td class="c">${it.qty}</td><td class="n">${it.price.toFixed(2)}</td><td class="n">${r.cop==null?'—':r.cop.toFixed(2)}</td><td class="n">${(it.price*it.qty).toFixed(2)}</td><td class="c"><button class="trash" title="Quitar" onclick="A.rmSvc(${i})">${I.trash}</button></td></tr>`}).join('');
+ const note=nc.length?`${nc.map(x=>x.name.match(/\((.*)\)/)?.[1]||x.name).join(', ')} no ${nc.length>1?'están':'está'} en la cobertura de ${asegShort(p)}: se cobra aparte como particular, con su propio comprobante.`:un?'Los servicios no disponibles no se agregan a la orden de hoy.':w.d.services.some(x=>x.origin==='cita')?'La consulta se agregó desde la cita. Busca para agregar laboratorio, imágenes o procedimientos.':'Busca para agregar consultas, laboratorio, imágenes o procedimientos.';
+ let h=`<section class="card hc-c"><div class="hc-h"><b>Servicios</b><small style="font-size:11.5px;color:#46545f">Orden N° ${w.orderNo} · se genera automáticamente</small></div>
+ <div style="position:relative"><div class="inp-icon">${I.search}<input id="svc-q" class="svc-q" value="${esc(w.q)}" placeholder="Buscar servicio por código o descripción (consulta, laboratorio, procedimiento…)" autocomplete="off" oninput="A.svcQ(this.value)" onkeydown="A.svcKey(event)" onfocus="A.svcOpen(true)" onblur="setTimeout(()=>A.svcOpen(false),150)"></div><div id="svc-dd">${ddHTML()}</div></div>
+ ${un?`<div class="alert warn" style="margin-bottom:6px">${I.warn}<div><b>${un.name} no está disponible hoy</b>${un.why}. Próxima disponibilidad: ${un.next}.</div></div><div style="display:flex;gap:18px;margin-bottom:10px"><button class="link" style="padding:2px 0" onclick="A.svcSchedule()">Programar para el ${un.nextShort}</button><button class="link" style="padding:2px 0" onclick="A.svcSkip()">Continuar sin este servicio</button></div>`:''}
+ <div class="svc-wrap" style="margin-top:${un?0:14}px"><table class="svc2"><thead><tr><th>Código</th><th>Descripción</th><th>Médico / proveedor</th><th class="c">Cant.</th><th class="n">Precio</th><th class="n">Copago</th><th class="n">Total</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="muted" style="text-align:center;padding:22px">La orden no tiene servicios. Busca para agregar.</td></tr>'}</tbody></table></div>
+ <p class="svc-note">${note}</p>${w.scheduled&&w.scheduled.length?`<p class="svc-note" style="color:var(--p)">Programado aparte: ${w.scheduled.map(x=>`${x.name} · ${x.when}`).join(' · ')}</p>`:''}</section>`;
+ const ords=p.orders||[],isNew=p.primeraConsulta===TODAY;
+ h+=`<section class="card hc-c fold"><div class="hc-h" style="margin:0;${ords.length?'cursor:pointer':''}" ${ords.length?'onclick="A.svcHist()"':''}><div><b>Historial de órdenes</b><small>${ords.length?`${ords.length} órdenes anteriores · última el ${fmtDM(ords[0].date)}`:isNew?'Paciente nuevo · sin órdenes anteriores':'Sin órdenes anteriores'}</small></div>${ords.length?`<span class="chev ${w.histOpen?'up':''}" style="margin-left:auto">${I.chevR}</span>`:''}</div>
+ ${w.histOpen?`<div class="svc-wrap" style="margin-top:14px"><table class="svc2"><thead><tr><th>Orden</th><th>Fecha</th><th>Descripción</th><th class="c">Cant.</th><th style="width:170px"></th></tr></thead><tbody>${ords.map((o,i)=>`<tr><td>${o.n}</td><td>${fmtDM(o.date)}</td><td>${o.items.join(' · ')}</td><td class="c">${o.items.length}</td><td><div class="row-act"><button class="soft" onclick="A.svcReorder(${i})">Volver a agregar ${I.chevR}</button>${kebab([{label:'Ver detalle',icon:I.eye,fn:`A.toast('Orden ${o.n} · ${o.items.length} servicio(s) · ${o.doc}')`}])}</div></td></tr>`).join('')}</tbody></table></div>`:''}</section>
+ <div class="actions"><button class="btn-o" onclick="A.svcBack()">Volver</button><button class="btn" onclick="A.goStep(4)">Continuar</button></div>`;
+ return h}
+function payCard(w){const c=payCalc(w),at=w.att,seg=at.cobertura==='Seguro',p=pat(appt(w.id).dni);const row=(l,v,cls='')=>`<div class="${cls}"><span>${l}</span><b>${v}</b></div>`;
+ return `<aside class="card side pay"><b class="pt">Resumen de pago</b><div class="prow">${row('Base imponible',money(c.base))}${row('IGV (18%)',money(c.igv))}${row('Total servicios',money(c.total),'strong')}</div>
+ ${seg?`<div class="prow sep">${row('Cubre la aseguradora',money(c.cubre))}${row('Copago del paciente',money(c.cop),'strong')}${c.part?row('Particular (no cubierto)',money(c.part),'orange'):''}</div>`:''}
+ ${c.desc?`<div class="prow sep">${row('Descuento convenio (30%)','- '+money(c.desc))}</div>`:''}
+ <div class="neto"><span>Neto a pagar</span><b>${money(c.neto)}</b></div>
+ ${seg?`<p class="pnote">Copago: ${money(+at.fijo||0)} fijo por consulta + ${at.var||0}% de otros servicios (${asegShort(p)}).${+at.ded?` Deducible ${money(+at.ded)}.`:''}${c.part?' Se emiten dos comprobantes: copago del seguro y boleta particular.':''}${at.status==='down'?' Pendiente de conciliación con la aseguradora.':''}</p>`:at.fromExpired?'<p class="pnote">Seguro no vigente: se atiende como particular.</p>':''}</aside>`}
+function getF(t){return t==='wz'?S.wz.d:t==='hc'?S.hc.f:t==='rv'?S.wz.ef:t==='at'?S.wz.att:S.modal.f}
+function inp(t,k,label,{type='text',req,ph='',opts,full,ro}={}){const v=getF(t)[k]??'';
+ const ctrl=opts?`<select onchange="A.set('${t}','${k}',this.value)">${opts.map(o=>`<option value="${o}" ${o==v?'selected':''}>${o||'Selecciona'}</option>`).join('')}</select>`
+  :`<input type="${type}" value="${esc(v)}" placeholder="${ph}" oninput="A.set('${t}','${k}',this.value)" ${ro?'readonly':''}>`;
+ return `<label class="fld ${full?'full':''}"><span>${label}${req?' <i class="req">*</i>':''}</span>${ctrl}</label>`}
+
+/* ---------- ADM-06 · registrar historia clínica (antes de la reserva) ---------- */
+const UBIGEOS=['Lima / Lima / Jesús María','Lima / Lima / Lince','Lima / Lima / Miraflores','Lima / Lima / San Borja','Lima / Lima / Santiago de Surco','Lima / Lima / San Juan de Lurigancho','Lima / Lima / Los Olivos','Lima / Lima / La Molina','Callao / Callao / Bellavista','Arequipa / Arequipa / Cayma'];
+const CIVIL=['','Soltero(a)','Casado(a)','Conviviente','Viudo(a)','Divorciado(a)'];
+const INSTR=['','Sin instrucción','Primaria','Secundaria','Técnico','Superior universitaria','Posgrado'];
+const CONOCIO=['','App Detecta','Web de la clínica','Médico referente','Redes sociales','Recomendación','Seguro / aseguradora'];
+const PLANES={Particular:['','Tarifa regular','Paquete oncológico'],Seguro:['','Plan ambulatorio','Plan oncológico','EPS'],Convenio:['','Convenio empresa','Convenio universidad']};
+const RELIG=['','Católica','Evangélica','Otra','Prefiere no informar'];
+const SANGRE=['','O+','O-','A+','A-','B+','B-','AB+','AB-','No sabe'];
+const DISCAP=['','No','Sí · física','Sí · visual','Sí · auditiva','Sí · intelectual'];
+const PARENT=['','Madre','Padre','Hijo(a)','Esposo(a)','Hermano(a)','Tutor legal','Otro'];
+const TIPODOC={DNI:'DNI',CE:'Carné de extranjería',Pasaporte:'Pasaporte'};
+const ageOf=nac=>{if(!nac)return null;return age({nac})};
+const sexTxt=s=>s==='F'?'Femenino':s==='M'?'Masculino':'—';
+const ILLUS_OK=`<svg width="150" height="110" viewBox="0 0 150 110"><ellipse cx="75" cy="100" rx="50" ry="6" fill="#e3f2fa"/><circle cx="72" cy="52" r="42" fill="#e6f6f5"/><rect x="44" y="22" width="56" height="64" rx="6" fill="#4e86c9"/><rect x="54" y="22" width="34" height="18" rx="2" fill="#d7e6f6"/><rect x="51" y="52" width="42" height="30" rx="3" fill="#fff"/><path d="M56 60h30M56 67h24M56 74h28" stroke="#c9d8e8" stroke-width="3" stroke-linecap="round"/><circle cx="102" cy="78" r="15" fill="#3fbf9f"/><path d="M95 78l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="22" r="7" fill="none" stroke="#9fb3d9" stroke-width="4"/><circle cx="52" cy="14" r="4" fill="none" stroke="#9fb3d9" stroke-width="3"/><path d="M118 34v6M115 37h6" stroke="#4e86c9" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+function fldErr(k){return S.hc&&S.hc.errs&&S.hc.errs.includes(k)}
+function hin(k,label,o={}){ // input de formulario de HC con estados de error / bloqueo
+ const f=S.hc.f,v=f[k]??'',bad=fldErr(k);
+ let ctrl;
+ if(o.opts)ctrl=`<select ${o.dis?'disabled':''} onchange="A.hcSet('${k}',this.value${o.rr?',1':''})">${o.dis?`<option>${o.disTxt||'No se registra'}</option>`:o.opts.map(x=>`<option value="${x}" ${x==v?'selected':''}>${x||o.ph||'Selecciona'}</option>`).join('')}</select>`;
+ else if(o.area)ctrl=`<textarea placeholder="${o.ph||''}" oninput="A.hcSet('${k}',this.value)">${esc(v)}</textarea>`;
+ else ctrl=`<input type="${o.type||'text'}" value="${esc(v)}" placeholder="${o.ph||''}" ${o.ro?'readonly':''} ${o.type==='date'?`onchange="A.hcSet('${k}',this.value,1)"`:`oninput="A.hcSet('${k}',this.value)"`} ${o.onchg?`onchange="${o.onchg}"`:''}>`;
+ return `<label class="fld ${o.full?'full':''} ${o.span2?'span2':''} ${bad?'bad':''}"><span>${label}${o.req?' <i class="req">*</i>':''}</span>${ctrl}${bad?`<em class="ferr">${o.errTxt||'Completa este campo'}</em>`:''}</label>`}
+function roBox(label,val){return `<div class="fld"><span>${label}</span><input readonly value="${esc(val)}"></div>`}
+function flowAside(stepDone){const h=S.hc;const st=(n,t,d,state)=>`<div class="fl-st ${state}"><i>${state==='done'?'✓':n}</i><div><b>${t}</b><small>${d}</small></div></div>`;
+ return `<aside class="card side" style="padding:22px"><b style="font-weight:600;font-size:15px">Flujo de registro</b><div style="margin-top:10px">${st(1,'Paciente e historia clínica','Identidad, contacto, cobertura y consentimiento',stepDone?'done':'on')}${st(2,'Reserva de cita',h&&h.ret?'Vuelves a la agenda con el horario elegido':'Médico, día y turno',stepDone?'on':'')}${st(3,'Admisión','El día de la cita, en recepción','')}</div>
+ ${h&&h.ret?`<hr><div class="rows"><div><span>Horario elegido</span><b>${fmtShort(h.ret.date)} · ${h.ret.time}</b></div><div><span>Médico</span><b style="text-align:right">${DOC[h.ret.doc].name}</b></div></div>`:''}</aside>`}
+function vHC(){
+ const h=S.hc,f=h.f,ed=ageOf(f.nac),minor=ed!==null&&ed<18,locked=h.reniec==='ok';
+ S.code=h.reniec==='down'?'ADM-06c':h.tipo!=='DNI'?'ADM-06b':minor?'ADM-06e':h.errs.length?'ADM-06d':'ADM-06a';
+ const rb=h.reniec==='ok'?'<span class="badge b-green">Validado con RENIEC</span>':h.reniec==='manual'?'<span class="badge b-orange">Sin validación RENIEC · ingreso manual</span>':`<span class="badge" style="background:#ef6b6b;color:#fff">RENIEC no disponible</span><button class="link" style="padding:0 4px;font-size:12.5px" onclick="A.hcRetry()">Reintentar ahora</button>`;
+ const sub=`${h.isNew?'Paciente nuevo':esc(fullName(pat(h.dni)))} · ${h.tipo==='DNI'?'DNI':h.tipo==='CE'?'CE':'Pasaporte'} ${esc(h.dni)}${minor?' · menor de edad':' · completa los datos para crear su HC'}`;
+ const sens=f.sensAuth!=='no';
+ let html=pageHeader({title:h.hc?'Editar historia clínica':'Registrar historia clínica',sub,back:{label:h.ret?'Volver a la agenda':'Volver a la búsqueda',fn:'A.hcBack()'}});
+ let main='';
+ if(h.errs.length){const labs=h.errs.map(k=>HC_LABELS[k]).filter(Boolean);main+=`<div class="alert danger" style="margin-top:0">${I.warn}<div><b>Revisa ${labs.length} campo${labs.length>1?'s':''} antes de continuar</b>${labs.join(' · ')}</div></div>`}
+ main+=`<section class="card hc-c"><div class="hc-h"><b>Datos personales</b>${rb}${minor?'<span class="badge b-orange">Menor de edad</span>':''}</div>
+ ${h.reniec==='down'?`<div class="alert warn" style="margin-top:4px">${I.warn}<div><b>No pudimos validar el DNI con RENIEC</b>Ingresa los datos del documento físico. La HC quedará como "Pendiente de validación" y el sistema reintentará la validación automáticamente.</div></div>`:''}
+ <div class="grid3">${roBox('Tipo de documento',TIPODOC[h.tipo])}${roBox('N° de documento',h.dni)}${roBox('N° de historia clínica',h.hc||'Se genera al guardar')}
+ ${hin('apP','Apellido paterno',{req:true,ro:locked,ph:'Escribe el apellido paterno'})}${hin('apM','Apellido materno',{req:h.tipo==='DNI',ro:locked,ph:'Escribe el apellido materno'})}${hin('nombres','Nombres',{req:true,ro:locked,ph:'Escribe los nombres'})}
+ ${locked?roBox('Fecha de nacimiento',f.nac?fmtDM(f.nac):''):hin('nac','Fecha de nacimiento',{req:true,type:'date'})}${roBox('Edad',ed!==null?ed+' años':'Se calcula con la fecha')}${hin('sexo','Sexo',{opts:['','F','M']})}
+ ${hin('civil','Estado civil',{opts:CIVIL})}${hin('instruccion','Grado de instrucción',{opts:INSTR})}${hin('ocupacion','Ocupación',{ph:'Ej. docente'})}</div></section>`;
+ if(minor)main+=`<section class="card hc-c rep"><div class="hc-h"><b>Representante legal</b><span class="badge b-orange">Obligatorio para menores de 18</span></div>
+ <div class="grid3">${hin('repDni','DNI del representante',{req:true,ph:'8 dígitos',onchg:'A.hcRep(this.value)'})}${f.repNombre&&f.repFromReniec?roBox('Apellidos y nombres *',f.repNombre):hin('repNombre','Apellidos y nombres',{req:true,ph:'Se completa con el DNI'})}${hin('repParentesco','Parentesco',{req:true,opts:PARENT})}</div>
+ <div class="grid2" style="margin-top:14px">${hin('repMovil','Móvil del representante',{req:true,ph:'9 dígitos',errTxt:'Ingresa un móvil de 9 dígitos'})}${hin('repEmail','Email del representante',{req:true,ph:'correo@ejemplo.com',errTxt:'Ingresa un email válido'})}</div>
+ <label class="chk"><input type="checkbox" ${f.repAsContact?'checked':''} onchange="A.hcSet('repAsContact',this.checked,1)"> Usar también como persona de contacto</label></section>`;
+ main+=`<section class="card hc-c"><div class="hc-h"><b>Contacto</b></div>
+ <div class="grid2">${hin('direccion','Dirección',{req:true,ph:'Calle, número, distrito'})}${hin('ubigeo','Ubigeo',{opts:UBIGEOS.concat(['']).sort(),ph:'Departamento / provincia / distrito'})}</div>
+ <div class="grid3" style="margin-top:14px">${hin('movil','Móvil',{req:true,ph:'9 dígitos',errTxt:'Ingresa un móvil de 9 dígitos'})}${hin('telCasa','Teléfono de casa',{req:true,ph:'Ej. 01 4567890'})}${hin('correo','Email',{req:true,ph:'correo@ejemplo.com',errTxt:'Ingresa un email válido'})}</div></section>
+ <section class="card hc-c"><div class="hc-h"><b>Cobertura y referencia</b></div>
+ <div class="grid3">${hin('cobertura','Cobertura (CIA)',{opts:['Particular','Seguro','Convenio'],rr:1})}${f.cobertura==='Seguro'?hin('aseguradora','Aseguradora',{opts:['','EPS Andina (ejemplo)','Seguros Cordillera (ejemplo)','Vida Plena EPS (ejemplo)','Protege Salud (ejemplo)','Integra Seguros (ejemplo)'],req:true}):''}${hin('codAfiliado','Código de afiliado',{ph:'Opcional'})}${hin('plan','Plan de atención',{opts:PLANES[f.cobertura]})}
+ ${hin('comoConocio','¿Cómo nos conoció?',{req:true,opts:CONOCIO,ph:'App, web, médico, redes…'})}${hin('referente','Médico referente',{ph:'Opcional'})}${roBox('Fecha de primera consulta',fmtDM(TODAY))}${hin('motivo','Motivo de consulta',{req:true,area:true,full:true,ph:'Describe el motivo de la consulta'})}</div></section>
+ <section class="card hc-c"><div class="hc-h"><b>Datos sensibles</b><span style="color:#5b6b77;display:inline-flex">${sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',15)}</span><span class="badge b-blue">Requiere consentimiento escrito</span></div>
+ <p style="margin:0 0 10px;font-size:13px">¿El paciente${minor?' (o su representante)':''} autoriza por escrito el registro de sus datos sensibles?</p>
+ <div class="radio-inline"><label><input type="radio" name="sens" ${sens?'checked':''} onchange="A.hcSet('sensAuth','si',1)"> Sí, firmó la autorización</label><label><input type="radio" name="sens" ${!sens?'checked':''} onchange="A.hcSet('sensAuth','no',1)"> No autoriza</label></div>
+ <div class="grid3" style="margin-top:12px">${hin('religion','Religión',{opts:RELIG,ph:'Selecciona o "Prefiere no informar"',dis:!sens})}${hin('sangre','Grupo sanguíneo',{opts:SANGRE,ph:'Selecciona o "No sabe"',dis:!sens})}${hin('discapacidad','Discapacidad',{opts:DISCAP,ph:'No / Sí (especificar)',dis:!sens})}</div></section>`;
+ const repC=minor&&f.repAsContact;
+ main+=`<section class="card hc-c fold"><div class="hc-h" style="margin:0"><div><b>Persona de contacto</b><small>${repC?'Se usará el representante legal como persona de contacto':'Nombre, DNI, parentesco, dirección y teléfono'}</small></div>${repC?'':`<button class="link" onclick="A.hcFold('showContact')">${h.showContact?'Quitar −':'Agregar +'}</button>`}</div>
+ ${h.showContact&&!repC?`<div class="grid3" style="margin-top:14px">${hin('cNombre','Nombre completo')}${hin('cDni','DNI')}${hin('cParentesco','Parentesco',{opts:PARENT})}${hin('cDireccion','Dirección',{span2:true})}${hin('cTel','Teléfono')}</div>`:''}</section>
+ <section class="card hc-c fold"><div class="hc-h" style="margin:0"><div><b>Datos complementarios</b><small>Lugar de nacimiento, centro de trabajo, representante legal, observaciones</small></div><button class="link" onclick="A.hcFold('showComp')">${h.showComp?'Quitar −':'Agregar +'}</button></div>
+ ${h.showComp?`<div class="grid3" style="margin-top:14px">${hin('lugarNac','Lugar de nacimiento')}${hin('trabajo','Centro de trabajo')}${hin('telTrabajo','Teléfono del trabajo')}${hin('observ','Observaciones',{area:true,full:true})}</div>`:''}</section>
+ <div class="actions" style="margin-top:4px"><button class="btn-o" onclick="A.hcBack()">Volver</button><button class="btn" onclick="A.saveHC()">Guardar y continuar</button></div>`;
+ return html+`<div class="wz"><div>${main}</div>${flowAside(false)}</div>`;
+}
+const HC_LABELS={apP:'Apellido paterno',apM:'Apellido materno',nombres:'Nombres',nac:'Fecha de nacimiento',direccion:'Dirección',movil:'Móvil',telCasa:'Teléfono de casa',correo:'Email',comoConocio:'¿Cómo nos conoció?',motivo:'Motivo de consulta',aseguradora:'Aseguradora',repDni:'DNI del representante',repNombre:'Nombre del representante',repParentesco:'Parentesco del representante',repMovil:'Móvil del representante',repEmail:'Email del representante'};
+function vHCDone(){const p=pat(S.hcDone.dni),r=S.hcDone.ret;S.code='ADM-06h';
+ const vb=p.reniec==='ok'?'<span class="badge b-green">Validado con RENIEC</span>':p.reniec==='pending'?'<span class="badge b-orange">Pendiente de validación RENIEC</span>':'<span class="badge b-orange">Ingreso manual · sin RENIEC</span>';
+ const st=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+ return pageHeader({title:'Historia clínica creada',sub:`${esc(fullName(p))} · ${p.tipoDoc} ${p.dni}`,back:{label:'Volver a la búsqueda',fn:`A.showResult('${p.dni}')`}})+
+ `<div class="wz"><section class="card" style="text-align:center;padding:34px 30px">${ILLUS_OK}<h3 style="font-size:16px;font-weight:600;margin:12px 0 12px">La historia clínica se creó correctamente</h3>
+ <div class="hcpill"><small>N° HC</small><b>${p.hc}</b></div>
+ <div class="hc-stats">${st('Edad',age(p)+' años')}${st('Móvil',p.movil)}${st('Cobertura',p.cobertura)}${st('Datos sensibles',p.sensibles&&p.sensibles.auth?'Autorizados':'No autorizados')}</div>
+ <div style="margin:4px 0 22px">${vb}</div>
+ ${p.reniec==='pending'?`<p class="muted" style="font-size:12px;margin:-10px 0 18px">El sistema reintentará la validación con RENIEC y corregirá los datos si no coinciden.</p>`:''}
+ <div class="actions" style="justify-content:center"><button class="btn-o" onclick="A.hcEdit()">Editar datos</button><button class="btn" onclick="A.hcContinue()">${r?'Volver a la agenda y agendar':'Continuar a registrar cita'} ${I.chevR}</button></div></section>${flowAside(true)}</div>`}
+
+/* ---------- ADM-07 · datos del paciente (paso 2 de la admisión) ---------- */
+function reviewInfo(p){const r=p.review||{date:'2026-03-10',by:'Luis Ramos (ADM-03)'};const days=Math.round((D(TODAY)-D(r.date))/864e5);return Object.assign({},r,{days,stale:days>365})}
+function agoText(d){if(d<=0)return 'hoy';if(d<30)return `hace ${d} día${d>1?'s':''}`;const m=Math.round(d/30);if(m<12)return `hace ${m} mes${m>1?'es':''}`;return 'hace más de un año'}
+function citaCard(a,p){const d=DOC[a.doc];const it=(l,v)=>`<div style="margin-top:12px"><small style="font-size:11.5px;color:#56646f;display:block">${l}</small><b style="font-weight:600;font-size:13px">${v}</b></div>`;
+ return `<aside class="card side" style="padding:22px"><b style="font-weight:500;font-size:15px">Cita del paciente</b>${it('Fecha y hora',`${fmtShort(a.date)} ${a.date===TODAY?pad(D(a.date).getDate())+'/'+pad(D(a.date).getMonth()+1):''} · ${a.time}`)}${it('Médico',d.name)}${it('Especialidad',`${d.esp} · ${d.cons.split(' · ')[0]}`)}${it('Cobertura',p.cobertura)}</aside>`}
+function rvForm(key){const t='rv',p=pat(appt(S.wz.id).dni),ef=S.wz.ef;
+ const before=(k,cur)=>{const ch=(ef[k]??'')!==(cur??'');return `<em class="before" id="before-${k}" style="${ch?'':'display:none'}">Antes: ${esc(cur||'—')}</em>`};
+ const F=(k,l,o={})=>{const f=inp(t,k,l,o);return f.replace(/<\/label>$/,before(k,ef['_'+k])+'</label>')};
+ let g='';
+ if(key==='personal')g=`<p class="muted" style="font-size:12px;margin:0 0 12px">Nombres, documento y fecha de nacimiento están validados con RENIEC y no se editan aquí.</p><div class="grid3">${F('sexo','Sexo',{opts:['F','M']})}${F('civil','Estado civil',{opts:CIVIL})}${F('instruccion','Grado de instrucción',{opts:INSTR})}${F('ocupacion','Ocupación')}</div>`;
+ if(key==='contacto')g=`<div class="grid3">${F('direccion','Dirección',{req:true})}${F('movil','Móvil',{req:true})}${F('telCasa','Teléfono de casa',{req:true})}${F('correo','Email',{req:true})}${F('cNombre','Persona de contacto')}${F('cTel','Teléfono de contacto')}</div>`;
+ if(key==='cobertura')g=`<div class="grid3">${F('cobertura','Cobertura (CIA)',{opts:['Particular','Seguro','Convenio']})}${F('aseguradora','Aseguradora',{opts:['','EPS Andina (ejemplo)','Seguros Cordillera (ejemplo)','Vida Plena EPS (ejemplo)','Protege Salud (ejemplo)','Integra Seguros (ejemplo)']})}${F('codAfiliado','Código de afiliado')}${F('plan','Plan de atención',{opts:['','Tarifa regular','Paquete oncológico','Plan ambulatorio','Plan oncológico','EPS','Convenio empresa']})}</div>`;
+ if(key==='sensibles')g=`<div class="grid3">${F('auth','Autorización escrita',{opts:['Sí, firmó la autorización','No autoriza']})}${F('religion','Religión',{opts:RELIG})}${F('sangre','Grupo sanguíneo',{opts:SANGRE})}${F('discapacidad','Discapacidad',{opts:DISCAP})}</div>`;
+ return g+(S.err?`<div class="err">${S.err}</div>`:'')+`<div class="actions" style="margin-top:14px"><button class="link" onclick="A.rvCancel()">Cancelar</button><button class="btn sm" onclick="A.rvSave()">Guardar cambios</button></div>`}
+function rcard(key,title,badge,rows,revisar){const w=S.wz,editing=w.edit===key,dis=!!w.edit&&!editing;
+ return `<section class="card rc ${editing?'editing':''} ${revisar&&!editing?'revisar':''}"><div class="hc-h"><b>${title}</b>${badge||''}${editing?'<span class="badge b-blue">Editando</span>':''}${revisar&&!editing?'<span class="badge b-orange">Revisar</span>':''}${editing?'':`<button class="link edit-l" ${dis?'disabled':''} onclick="A.rvEdit('${key}')">Editar</button>`}</div>
+ ${editing?rvForm(key):`<div class="kv3">${rows.map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>`}</section>`}
+function vReview(a,p){const w=S.wz,ri=reviewInfo(p),stale=ri.stale,s=p.sensibles||{};const art=p.sexo==='F'?'la paciente':'el paciente';
+ S.code=w.edit?'ADM-07b':stale?'ADM-07c':'ADM-07a';
+ let banner;
+ if(w.edit)banner=`<div class="alert info" style="margin-top:0">${I.info}<div><b>Guarda o cancela los cambios para continuar</b>El cambio quedará registrado con tu código de admisionista (${USER.code}), fecha y hora.</div></div>`;
+ else if(stale)banner=`<div class="alert warn" style="margin-top:0">${I.warn}<div><b>Datos sin revisión hace más de un año</b>Última revisión: ${fmtDM(ri.date)}. Confirma con ${art} su contacto y cobertura antes de continuar.</div></div>`;
+ else banner=`<div class="alert ok" style="margin-top:0"><span class="okdot">${I.check}</span><div><b>Datos actualizados ${agoText(ri.days)}</b>Última revisión: ${fmtDM(ri.date)} por ${ri.by}. Confirma con ${art} su móvil y dirección.</div></div>`;
+ const c=p.contacto||{};
+ const sensRows=s.auth?[['Autorización',`Firmada el ${fmtDM(s.fecha||p.primeraConsulta||TODAY)}`],['Registrados','Religión, grupo sanguíneo, discapacidad'],['Acceso',w.showSens?`${s.religion||'—'} · ${s.sangre||'—'} · ${s.discapacidad||'—'}`:`<a class="lnk" onclick="A.rvSens()">Restringido · ver solo si es necesario</a>`]]:[['Autorización','No autorizó el registro'],['Registrados','—'],['Acceso','—']];
+ let h=banner+
+ rcard('personal','Datos personales',p.reniec==='ok'?'<span class="badge b-green">Validado con RENIEC</span>':'<span class="badge b-orange">Pendiente RENIEC</span>',[[p.tipoDoc,p.dni],['N° HC',p.hc],['Nombre completo',esc(fullName(p))],['Fecha de nacimiento',p.nac?fmtDM(p.nac):'—'],['Edad',age(p)+' años'],['Sexo',sexTxt(p.sexo)],['Estado civil',p.civil||'—'],['Grado de instrucción',p.instruccion||'—'],['Ocupación',p.ocupacion||'—']])+
+ rcard('contacto','Contacto','',[['Dirección',esc([p.direccion,p.distrito].filter(Boolean).join(', ')||'—')],['Móvil',p.movil||'—'],['Teléfono de casa',p.telCasa||'—'],['Email',esc(p.correo||'—')],['Persona de contacto',c.nombre?esc(`${c.nombre}${c.tel?' · '+c.tel:''}`):'—']],stale)+
+ rcard('cobertura','Cobertura y referencia','',[['Cobertura (CIA)',p.cobertura+(p.cobertura==='Seguro'&&p.aseguradora?' · '+p.aseguradora:'')],['Plan de atención',p.plan||'—'],['Primera consulta',p.primeraConsulta?fmtDM(p.primeraConsulta):'—']],stale)+
+ rcard('sensibles','Datos sensibles',s.auth?'<span class="badge b-blue">Autorizados</span>':'<span class="badge b-gray">No autorizados</span>',sensRows);
+ if(stale&&!w.edit)h+=`<label class="chk" style="margin:4px 0 0"><input type="checkbox" ${w.reviewed?'checked':''} onchange="S.wz.reviewed=this.checked;A.render()"> Revisé los datos de contacto y cobertura con ${art}</label>`;
+ h+=`<div class="actions"><button class="btn-o" ${w.edit?'disabled':''} onclick="A.rvEdit('contacto')">Actualizar datos</button><button class="btn" ${w.edit||(stale&&!w.reviewed)?'disabled':''} onclick="A.goStep(3)">${stale?'Confirmar y continuar':'Datos correctos · continuar'}</button></div>`;
+ return h}
+
+/* ---------- vista: admisión finalizada ---------- */
+function vDone(){S.code='ADM-02 · Admisión registrada';const a=appt(S.done),p=pat(a.dni),d=DOC[a.doc];
+ return pageHeader({title:'Admisión registrada',sub:'El paciente ya figura como confirmado en la agenda del médico'})+
+ `<section class="card done-card"><div class="done-ico">${I.checkBig}</div><h2 style="margin-bottom:6px">¡Listo! ${esc(p.nombres)} fue admitid${p.sexo==='F'?'a':'o'}</h2><p class="muted" style="margin:0">Entrégale el ticket e indícale que espere el llamado en ${d.cons.toLowerCase()}.</p>
+ <div class="ticket"><div class="turno"><label>Turno</label><b>${a.turno}</b></div><div><label>N° de admisión</label><b>${a.admNo}</b></div><div><label>Paciente</label><b>${esc(fullName(p))} · HC ${p.hc}</b></div><div><label>Médico</label><b>${d.name}</b></div><div><label>Consultorio</label><b>${d.cons}</b></div><div><label>Hora de cita</label><b>${ampm(a.time)}</b></div><div><label>Llegada registrada</label><b>${a.llegada}</b></div><div><label>A pagar</label><b>${money(a.monto)} · ${a.pago}</b></div><div><label>Cobertura</label><b>${a.cob}</b></div><div><label>Recordatorios por WhatsApp</label><b>${a.recordatorio||'—'}</b></div></div>
+ <div class="actions" style="justify-content:center"><button class="btn-o" onclick="A.toast('Ticket enviado a la impresora de admisión')">${I.print} Imprimir ticket</button><button class="btn-o" onclick="A.openDay('${a.doc}','${a.date}')">Ver agenda del día</button><button class="btn" onclick="A.newSearch()">Nueva admisión</button></div></section>`}
+
+/* ---------- vista: agenda mensual (ADM-03) ---------- */
+function vMonth(){
+ const g=S.ag,docs=DOCS.filter(d=>d.esp===g.esp),doc=g.doc?DOC[g.doc]:null,mName=MES[g.m];
+ const left=`<section class="card ag-left"><h2>Médico</h2>
+  <label class="fld"><span>Especialidad</span><select onchange="A.setEsp(this.value)">${ESPS.map(e=>`<option ${e===g.esp?'selected':''}>${e}</option>`).join('')}</select></label>
+  <label class="fld"><span>Médico</span><select onchange="A.setDoc(this.value)"><option value="">Selecciona un médico</option>${docs.map(d=>`<option value="${d.id}" ${d.id===g.doc?'selected':''}>${d.name}</option>`).join('')}</select></label><hr>
+  <div class="muted" style="font-size:12px;color:#46545f">Citas en ${mName}${doc?'':' · especialidad'}</div><div class="big">${doc?monthTotal(doc.id,g.y,g.m):docs.reduce((s,d)=>s+monthTotal(d.id,g.y,g.m),0)}</div>
+  ${doc?`<div class="legend"><div style="margin-bottom:4px;color:#46545f">Disponibilidad</div><div><i style="border-color:#7cc69c;background:#eaf6ef"></i>Con cupos</div><div><i style="border-color:#efab52;background:#fff8e8"></i>Pocos cupos</div><div><i style="border-color:#f0a3a3;background:#fdecec"></i>Sin cupos</div><div><i style="border-color:#e3e7ea;background:#f2f4f6"></i>Sin atención</div><div><i style="border-color:#b6c0c8;border-style:dashed"></i>Bloqueado</div></div>`:''}</section>`;
+ let right='';
+ const nav=`<div class="ag-nav"><button class="circ" onclick="A.month(-1)">${I.chevL}</button><h2>${doc?cap1(mName)+' '+g.y:g.esp+' · '+mName+' '+g.y}</h2><button class="circ" onclick="A.month(1)">${I.chevR}</button><button class="hoy-btn" onclick="A.monthToday()">Hoy</button></div>`;
+ if(!doc){S.code='ADM-03b';
+  right=nav+`<section class="card" style="padding:16px 18px"><table class="dt"><thead><tr><th>Médico</th><th>Citas del mes</th><th>Horario</th><th>Consultorio</th><th>Próximo cupo libre</th><th style="width:150px">Acciones</th></tr></thead><tbody>${docs.map(d=>{const nf=nextFree(d.id);const days=Object.keys(d.sched).map(k=>['D','L','M','X','J','V','S'][k]).join(' · ');const avail=!d.from||d.from<=monthDays(g.y,g.m).slice(-1)[0];
+   return `<tr><td><div class="pn" onclick="A.setDoc('${d.id}')">${d.name}</div><small class="muted">${d.esp}</small></td><td>${monthTotal(d.id,g.y,g.m)}</td><td>${avail?days:'<span class="muted">Sin agenda este mes</span>'}</td><td>${d.short}</td><td>${nf?`${fmtShort(nf.date)} · ${ampm(nf.time)}`:'—'}</td><td><div class="row-act" style="justify-content:flex-start">${S.ctx&&nf?`<button class="btn sm" onclick="A.openNewAppt('${d.id}','${nf.date}','${nf.time}')">Agendar</button>`:''}<button class="soft" onclick="A.setDoc('${d.id}')">Ver agenda ${I.chevR}</button></div></td></tr>`}).join('')}</tbody></table></section>`;
+ } else {
+  const days=monthDays(g.y,g.m),hasAny=days.some(d=>shift(doc.id,d));
+  if(!hasAny){S.code='ADM-03c';const nm=(g.m+1)%12;
+   right=nav+`<section class="card"><div class="empty">${ILLUS}<h3>${doc.name.replace('Dra. ','La Dra. ').replace(/^Dr\. /,'El Dr. ')} no tiene agenda en ${mName} ${g.y}</h3><p>Su horario aún no está cargado para este mes. Revisa otro mes o elige otro médico de la especialidad.</p><div class="row"><button class="btn-o" onclick="A.setDoc('')">Elegir otro médico</button><button class="btn" onclick="A.month(1)">Ver ${MES[nm]}</button></div></div></section>`;
+  } else {
+   const first=D(days[0]),lead=(first.getDay()+6)%7,cells=[];
+   for(let i=lead;i>0;i--)cells.push(addDays(days[0],-i));days.forEach(d=>cells.push(d));
+   while(cells.length%7)cells.push(addDays(cells[cells.length-1],1));
+   const isPastMonth=days[days.length-1]<TODAY;
+   S.code=isPastMonth?'ADM-03d':(days.some(d=>blockFor(doc.id,d))?'ADM-03a/e':'ADM-03a');
+   right=nav+`<section class="card" style="padding:18px 20px"><div class="cal">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(h=>`<div class="cal-h">${h}</div>`).join('')}${cells.map(c=>cellHTML(doc.id,c,c.slice(0,7)===days[0].slice(0,7))).join('')}</div>
+   <div class="cal-foot">${isPastMonth?'Selecciona un día para ver sus citas.':'Selecciona un día para ver y registrar citas. Los días bloqueados no admiten citas nuevas.'}</div></section>`;
+  }
+ }
+ return pageHeader({title:'Agenda médica',sub:'Disponibilidad y citas del médico por mes',agenda:false,back:S.agBack?{label:S.agBack.label,fn:'A.agBack()'}:null})+(S.ctx?ctxBanner():'')+`<div class="ag-wrap">${left}<div>${right}</div></div>`;
+}
+function cellHTML(docId,date,inMonth){
+ const dn=D(date).getDate();
+ if(!inMonth)return `<div class="cal-cell out">${dn}</div>`;
+ const sh=shift(docId,date),blk=blockFor(docId,date);
+ if(!sh)return `<div class="cal-cell none"><b>${dn}</b><small>Sin atención</small></div>`;
+ const st=dayStats(docId,date),go=`onclick="A.openDay('${docId}','${date}')"`;
+ if(blk)return `<div class="cal-cell blk" ${go}><div class="ch"><b>${dn}</b><span>${blk.tipo}</span></div><small>${blk.motivo}</small>${st.pend?`<small class="red">Reprogramar ${st.pend}</small>`:''}</div>`;
+ if(date<TODAY)return `<div class="cal-cell" ${go}><b>${dn}</b><small>${sh.start} – ${sh.end}</small><small class="strong">${st.booked} citas</small></div>`;
+ const free=st.cap-st.booked,cls=free===0?'full':free<=3?'few':'ok',today=date===TODAY;
+ const lab=free===0?(today?`${st.booked}/${st.cap} · Lleno`:'Lleno'):`${free} cupo${free>1?'s':''} libre${free>1?'s':''}`;
+ return `<div class="cal-cell ${cls} ${today?'today':''}" ${go}><div class="ch"><b>${dn}</b>${today?'<span class="hoy">Hoy</span>':`<span>${st.booked}/${st.cap}</span>`}</div><small>${sh.start} – ${sh.end}</small><small class="strong" ${today&&free===0?'style="color:var(--r)"':''}>${lab}</small></div>`}
+
+/* ---------- vista: agenda del día (ADM-04) ---------- */
+function vDay(){
+ const {doc:docId,date}=S.day,doc=DOC[docId],sh=shift(docId,date),blk=blockFor(docId,date),past=date<TODAY;
+ const head=pageHeader({title:'Agenda del día',sub:'Citas del médico y registro de llegada',agenda:false,back:{label:'Volver a la agenda mensual',fn:'A.backMonth()'}})+(S.ctx?ctxBanner():'');
+ let pillH='',canReg=false;
+ const st=sh?dayStats(docId,date):null;
+ const list=ST.appts.filter(a=>a.doc===docId&&a.date===date&&occupies(a));
+ if(sh&&!blk){
+  if(past)pillH=`<span style="font-size:12.5px;color:#3d4a55">${list.length} citas · solo lectura</span>`;
+  else{const free=st.cap-st.booked,ff=freeSlots(docId,date).length;canReg=ff>0;
+   pillH=`<span class="pill ${free===0?'red':free<=3?'orange':'green'}">${st.booked}/${st.cap} citas · ${free===0?'sin cupos':free+' cupo'+(free>1?'s':'')+' libre'+(free>1?'s':'')}</span>`}
+ }
+ const strip=`<div class="day-head"><div class="doc-strip"><b>${doc.name}</b><small>${doc.esp} · ${doc.short.replace('Con.','Consultorio')} · ${sh?sh.start+' – '+sh.end:'sin turno'}</small></div>
+  <div class="date-nav"><button class="circ" onclick="A.dayNav(-1)">${I.chevL}</button>${fmtDate(date)}<button class="circ" onclick="A.dayNav(1)">${I.chevR}</button></div>
+  <div class="cap">${pillH}${!past&&sh&&!blk?`<button class="btn sm" ${canReg?'':'disabled'} onclick="A.openNewAppt('${docId}','${date}')">Registrar cita</button>`:''}</div></div>`;
+ if(!sh){S.code='ADM-04 · sin atención';return head+strip+`<section class="card"><div class="empty">${ILLUS}<h3>${doc.name} no atiende este día</h3><p>Usa las flechas para ir a otro día o vuelve a la agenda mensual.</p></div></section>`}
+ let banner='';
+ if(blk){banner=blk.tipo==='Feriado'?`<div class="alert info">${I.info}<div><b>Feriado · ${blk.motivo}</b>Día no laborable. No admite citas nuevas.</div></div>`:`<div class="alert danger">${I.warn}<div><b>Ausencia del médico · ${blk.motivo}</b>${st.pend?`Hay ${st.pend} cita${st.pend>1?'s':''} por reprogramar. Contacta a cada paciente y muévela a otro día.`:'Todas las citas de este día ya fueron reprogramadas.'}</div></div>`}
+ if(!list.length&&!past&&!blk){S.code='ADM-04c';
+  return head+strip+`<section class="card"><div class="empty">${ILLUS_CAL}<h3>Aún no hay citas para este día</h3><p>${doc.name} atiende de ${sh.start} a ${sh.end} y tiene los ${st.cap} cupos libres.</p><button class="btn" onclick="A.openNewAppt('${docId}','${date}')">Registrar cita</button></div></section>`}
+ if(blk&&blk.tipo==='Feriado')return head+strip+banner;
+ S.code=past?'ADM-04d':blk?'ADM-03e · ausencia':st.booked>=st.cap?'ADM-04a':'ADM-04b';
+ let rows;
+ if(past||blk)rows=list.sort((a,b)=>a.time.localeCompare(b.time)).map(a=>({t:a.time,a}));
+ else{const map=Object.fromEntries(list.map(a=>[a.time,a]));rows=sh.slots.map(t=>({t,a:map[t]}))}
+ const f=S.day.f;const cols=['hora','paciente','sexo','dni','proviene','motivo','destino','estado','llegada'];
+ const val=(r,c)=>{const a=r.a,p=a&&pat(a.dni);return ({hora:r.t,paciente:a?fullName(p)+' '+(p.hc||''):'Horario libre',sexo:p?p.sexo:'',dni:p?p.dni:'',proviene:a?a.proviene:'',motivo:a?a.motivo:'',destino:doc.short,estado:a?a.estado:'libre',llegada:a&&a.llegada||''})[c].toLowerCase()};
+ rows=rows.filter(r=>cols.every(c=>!f[c]||val(r,c).includes(f[c].toLowerCase())));
+ const size=S.day.size,pages=Math.max(1,Math.ceil(rows.length/size));if(S.day.page>pages)S.day.page=pages;
+ const pg=rows.slice((S.day.page-1)*size,S.day.page*size);
+ const th=(c,l,w)=>`<th ${w?`style="width:${w}px"`:''}><input id="f-${c}" placeholder="${l}" value="${esc(f[c]||'')}" oninput="A.filter('${c}',this.value)"></th>`;
+ const tbl=`<section class="card" style="padding:16px 18px"><table class="dt"><thead><tr>${th('hora','Hora',70)}${th('paciente','Paciente')}${th('sexo','Sexo',58)}${th('dni','DNI',90)}${th('proviene','Proviene',95)}${th('motivo','Motivo')}${th('destino','Destino',78)}${th('estado','Estado',115)}${th('llegada','Llegada',78)}<th style="width:150px"><input placeholder="Acciones" disabled style="background:#fff"></th></tr></thead><tbody>
+ ${pg.map(r=>dayRow(r,doc,date,past)).join('')||'<tr><td colspan="10" class="muted" style="text-align:center;padding:30px">Sin resultados para el filtro</td></tr>'}</tbody></table></section>
+ <div class="pager"><button onclick="A.page(1)">«</button><button onclick="A.page(${S.day.page-1})">‹</button><span class="cur">${S.day.page}</span><span class="muted">de ${pages}</span><button onclick="A.page(${S.day.page+1})">›</button><button onclick="A.page(${pages})">»</button><span>Resultados por página</span><select onchange="A.size(this.value)">${[5,8,15].map(n=>`<option ${n===size?'selected':''}>${n}</option>`).join('')}</select></div>`;
+ return head+strip+banner+tbl;
+}
+function dayRow(r,doc,date,past){
+ const a=r.a;
+ if(!a){const usable=date>TODAY||tmin(r.t)>tmin(NOW);
+  return `<tr class="free"><td>${r.t}</td><td><div class="pn" style="${usable?'':'color:#9aa5ad'}">Horario libre</div><small class="muted">${usable?'Disponible':'Horario vencido'}</small></td><td>—</td><td>—</td><td>—</td><td>—</td><td>${doc.short}</td><td></td><td>—</td><td><div class="row-act" style="justify-content:flex-start">${usable?`<button class="soft" onclick="A.openNewAppt('${doc.id}','${date}','${r.t}')">Agendar ${I.chevR}</button>`:''}</div></td></tr>`}
+ const p=pat(a.dni);const items=[];
+ if(!past){
+  if(a.date===TODAY&&isActive(a))items.push({label:'Admitir',icon:I.check,fn:`A.startAdmission('${a.id}')`});
+  if(a.date===TODAY&&isActive(a)&&!a.llegada)items.push({label:'Registrar llegada',icon:I.clock,fn:`A.arrive('${a.id}')`});
+  if(isActive(a))items.push({label:'Reprogramar',icon:I.undo,fn:`A.openReprog('${a.id}')`});
+  if(a.date===TODAY&&isActive(a)&&tmin(a.time)<tmin(NOW)&&!a.llegada)items.push({label:'Marcar no-show',icon:I.noshow,fn:`A.noShow('${a.id}')`});
+  if(isActive(a))items.push({label:'Cancelar cita',icon:I.trash,fn:`A.openCancel('${a.id}')`,danger:true});
+ }
+ items.unshift({label:'Ver detalle',icon:I.eye,fn:`A.openDrawer('${a.id}')`});
+ const primary=a.estado==='Por reprogramar'?`<button class="btn sm" onclick="A.openReprog('${a.id}')">Reprogramar</button>`:`<button class="soft" onclick="A.openDrawer('${a.id}')">Ver detalle ${I.chevR}</button>`;
+ return `<tr><td>${a.time}</td><td><div class="pn" onclick="A.openDrawer('${a.id}')">${esc(fullName(p))}</div><small class="muted">${p.hc?`HC ${p.hc} - ${age(p)} años`:'Sin HC'}</small></td><td>${p.sexo}</td><td>${p.dni}</td><td>${a.proviene}</td><td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.motivo}</td><td>${doc.short}</td><td>${estadoChip(a)}</td><td>${a.llegada||'—'}</td><td><div class="row-act" style="justify-content:flex-start">${primary}${kebab(items)}</div></td></tr>`}
+
+/* ---------- modales ---------- */
+function renderModal(){
+ const root=document.getElementById('modal-root');const m=S.modal;
+ if(!m){root.innerHTML='';return}
+ let h='';
+ if(m.type==='cancel'){const a=appt(m.id),p=pat(a.dni);
+  h=`<div class="modal"><div class="mh"><h3>Cancelar cita</h3><button class="x" onclick="A.closeModal()">×</button></div><div class="mb"><p style="margin-top:0">Vas a cancelar la cita de <b>${esc(fullName(p))}</b> del ${fmtShort(a.date).toLowerCase()} a las ${ampm(a.time)} con ${DOC[a.doc].name}. El horario se liberará en la agenda.</p>
+  ${inp('m','motivo','Motivo de cancelación',{req:true,opts:['','Solicitud del paciente','Paciente no puede asistir','Error en la reserva','Cambio de médico','Otro']})}<div style="height:12px"></div><label class="fld"><span>Comentario</span><textarea oninput="A.set('m','coment',this.value)">${esc(m.f.coment||'')}</textarea></label>${m.err?`<div class="err">${m.err}</div>`:''}</div>
+  <div class="mf"><button class="btn-o" onclick="A.closeModal()">Volver</button><button class="btn" style="background:var(--r);border-color:var(--r)" onclick="A.doCancel()">Cancelar cita</button></div></div>`}
+ if(m.type==='reprog'){const a=appt(m.id),p=pat(a.dni),doc=DOC[m.f.doc||a.doc];
+  const docs=DOCS.filter(d=>d.esp===DOC[a.doc].esp);
+  const dates=[];for(let i=0;i<40&&dates.length<12;i++){const d=addDays(TODAY,i);const fs=freeSlots(doc.id,d);if(fs.length)dates.push({d,n:fs.length})}
+  const slots=m.f.date?freeSlots(doc.id,m.f.date):[];
+  h=`<div class="modal wide"><div class="mh"><h3>Reprogramar cita</h3><button class="x" onclick="A.closeModal()">×</button></div><div class="mb">
+  <div class="alert info" style="margin-top:0">${I.info}<div><b>${esc(fullName(p))}</b>Cita actual: ${fmtDate(a.date)} · ${ampm(a.time)} · ${DOC[a.doc].name}</div></div>
+  <label class="fld" style="max-width:340px"><span>Médico</span><select onchange="A.rpDoc(this.value)">${docs.map(d=>`<option value="${d.id}" ${d.id===doc.id?'selected':''}>${d.name}</option>`).join('')}</select></label>
+  <div class="sec-t">Día</div><div class="chips">${dates.map(x=>`<button class="chip ${m.f.date===x.d?'on':''}" onclick="A.rpDate('${x.d}')">${fmtShort(x.d)}<small>${x.n} libres</small></button>`).join('')||'<span class="muted">Sin cupos en las próximas semanas</span>'}</div>
+  ${m.f.date?`<div class="sec-t">Hora</div><div class="chips">${slots.map(t=>`<button class="chip ${m.f.time===t?'on':''}" onclick="A.rpTime('${t}')">${ampm(t)}</button>`).join('')}</div>`:''}
+  ${m.err?`<div class="err">${m.err}</div>`:''}</div>
+  <div class="mf"><button class="btn-o" onclick="A.closeModal()">Volver</button><button class="btn" onclick="A.doReprog()">Confirmar reprogramación</button></div></div>`}
+ if(m.type==='archivo'){const p=pat(m.dni);
+  h=`<div class="modal"><div class="mh"><h3>Derivar a Archivo</h3><button class="x" onclick="A.closeModal()">×</button></div><div class="mb"><p style="margin-top:0">Se enviará a Archivo la posible duplicidad entre <b>HC ${p.hc}</b> (DNI ${p.dni}) y <b>HC ${p.dupe.hc}</b> (${p.dupe.doc}) para su revisión y fusión.</p><label class="fld"><span>Comentario para Archivo</span><textarea oninput="A.set('m','coment',this.value)" placeholder="Ej.: paciente confirma que se atendió en Emergencia en 2019 con carné de extranjería."></textarea></label></div>
+  <div class="mf"><button class="btn-o" onclick="A.closeModal()">Volver</button><button class="btn" onclick="A.doArchivo()">Derivar caso</button></div></div>`}
+ if(m.type==='svc'){const it=CAT[m.f.code],a=appt(S.wz.id),refs=[...new Set([DOC[a.doc].name,...DOCS.filter(d=>d.esp===DOC[a.doc].esp).map(d=>d.name)])];
+  h=`<div class="modal blue"><div class="mh"><h3>Agregar servicio</h3><button class="x" onclick="A.closeModal()">×</button></div><div class="mb">${roBox('Descripción',`${it.code} · ${it.name}`)}<div style="height:12px"></div>${inp('m','ref','Enviado por (referente)',{req:true,opts:refs})}<div style="height:12px"></div>${inp('m','prov','Proveedor / médico',{req:true,opts:provOptions(it,a)})}<div class="grid3" style="margin-top:12px">${roBox('Fecha de procedimiento',fmtDM(TODAY))}${inp('m','qty','Cantidad',{req:true,type:'number'})}${roBox('Precio (S/)',it.price.toFixed(2))}</div>${S.wz.att.cobertura==='Seguro'&&it.covered===false?`<div class="alert warn" style="margin-bottom:0">${I.warn}<div><b>No cubierto por ${asegShort(pat(a.dni))}</b>Se cobrará como particular, con su propio comprobante.</div></div>`:''}${m.err?`<div class="err">${m.err}</div>`:''}</div>
+  <div class="mf"><button class="btn" style="flex:1;justify-content:center" onclick="A.doAddSvc()">Agregar a la orden</button><button class="btn-o" style="flex:1;justify-content:center" onclick="A.closeModal()">Cancelar</button></div></div>`}
+ if(m.type==='new'){const doc=DOC[m.f.doc],slots=freeSlots(m.f.doc,m.f.date);const p=m.f.dni&&pat(m.f.dni);const fixed=!!S.ctx||!!m.f.lock;
+  let patBlock='';
+  if(fixed||m.f.searched){
+   if(p)patBlock=`<div class="alert ok" style="margin:0">${I.check}<div><b>${esc(fullName(p))}</b>${p.tipoDoc} ${p.dni} · ${p.hc?'HC '+p.hc:'Sin historia clínica'} · ${p.cobertura}</div></div>`;
+   else patBlock=`<div class="alert warn" style="margin:0">${I.warn}<div><b>DNI ${esc(m.f.dni)} no está registrado</b>Para agendar, primero registra al paciente y crea su historia clínica. Volverás a este horario al terminar.<div style="margin-top:10px"><button class="btn sm" onclick="A.naRegisterPatient()">Registrar paciente</button></div></div></div>`;
+  }
+  h=`<div class="modal wide"><div class="mh"><h3>Registrar cita presencial</h3><button class="x" onclick="A.closeModal()">×</button></div><div class="mb">
+  <div class="sec-t" style="margin-top:0">Paciente</div>
+  ${fixed?'':`<div class="search-row" style="margin-bottom:14px"><label class="fld grow"><span>N° de DNI</span><input value="${esc(m.f.dni||'')}" oninput="A.set('m','dni',this.value)" onkeydown="if(event.key==='Enter')A.naSearch()" placeholder="Busca al paciente por DNI"></label><button class="btn-o" style="height:42px" onclick="A.naSearch()">Buscar</button></div>`}
+  ${patBlock}
+  <div class="sec-t">Cita</div>
+  <div class="grid3"><div class="ro"><label>Médico</label><div>${doc.name}</div></div><div class="ro"><label>Fecha</label><div>${fmtDate(m.f.date)}</div></div><label class="fld"><span>Hora <i class="req">*</i></span><select onchange="A.set('m','time',this.value)">${slots.map(t=>`<option value="${t}" ${t===m.f.time?'selected':''}>${ampm(t)}</option>`).join('')}</select></label>
+  ${inp('m','servicio','Servicio',{opts:SERVICIOS})}${inp('m','proviene','Proviene',{opts:['Particular','Seguro','Convenio']})}${inp('m','motivo','Motivo',{opts:MOTIVOS[doc.esp]})}</div>
+  <div style="margin-top:12px;font-size:12px" class="muted">Canal: Presencial · Registrado por ${USER.name}</div>
+  ${m.err?`<div class="err">${m.err}</div>`:''}</div>
+  <div class="mf"><button class="btn-o" onclick="A.closeModal()">Cancelar</button><button class="btn" onclick="A.doNewAppt()">Registrar cita</button></div></div>`}
+ root.innerHTML=`<div class="ov" onclick="if(event.target===this)A.closeModal()">${h}</div>`;
+}
+function renderDrawer(){
+ const root=document.getElementById('drawer-root');if(!S.drawer){root.innerHTML='';return}
+ const a=appt(S.drawer),p=pat(a.dni),d=DOC[a.doc],past=a.date<TODAY;
+ const acts=[];
+ if(!past&&a.date===TODAY&&isActive(a))acts.push(`<button class="btn" onclick="A.startAdmission('${a.id}')">Admitir paciente</button>`);
+ if(!past&&a.date===TODAY&&isActive(a)&&!a.llegada)acts.push(`<button class="btn-o" onclick="A.arrive('${a.id}')">Registrar llegada</button>`);
+ if(!past&&isActive(a))acts.push(`<button class="btn-o" onclick="A.openReprog('${a.id}')">Reprogramar</button>`,`<button class="link danger" onclick="A.openCancel('${a.id}')">Cancelar cita</button>`);
+ if(a.admitted&&a.estado==='Confirmada'&&a.admNo)acts.push(`<button class="btn-o" onclick="A.showTicket('${a.id}')">${I.print} Ver ticket</button>`);
+ root.innerHTML=`<div class="ov" style="justify-content:flex-end;padding:0" onclick="if(event.target===this)A.closeDrawer()"><div class="drawer"><div class="mh"><h3>Detalle de la cita</h3><button class="x" onclick="A.closeDrawer()">×</button></div><div class="mb">
+ <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><div class="avatar">${I.user}</div><div><b style="font-weight:600;font-size:15px">${esc(fullName(p))}</b><div class="muted" style="font-size:12px">${p.tipoDoc} ${p.dni} · ${p.hc?'HC '+p.hc:'Sin HC'}</div></div></div>
+ <div class="dsec">Paciente</div><div class="kv"><span>Edad</span><b>${age(p)} años</b><span>Sexo</span><b>${p.sexo==='F'?'Femenino':'Masculino'}</b><span>Móvil</span><b>${p.movil}</b><span>Cobertura</span><b>${p.cobertura}${p.aseguradora?' · '+p.aseguradora:''}</b></div>
+ <div class="dsec">Cita</div><div class="kv"><span>Fecha</span><b>${fmtDate(a.date)}</b><span>Hora</span><b>${ampm(a.time)}</b><span>Médico</span><b>${d.name}</b><span>Consultorio</span><b>${d.cons}</b><span>Servicio</span><b>${a.servicio}</b><span>Motivo</span><b>${a.motivo}</b><span>Canal</span><b>${canalChip(a.canal)}</b><span>Estado</span><b>${estadoChip(a)}</b><span>Llegada</span><b>${a.llegada||'—'}</b><span>Reservada el</span><b>${fmtDM(a.reservadoEl)}</b>${a.admNo?`<span>Admisión</span><b>${a.admNo}</b>`:''}</div>
+ ${a.reprog?`<div class="alert info">${I.info}<div><b>Reprogramada</b>Antes: ${fmtDate(a.reprog.from)} · ${ampm(a.reprog.fromTime)} · por ${a.reprog.por} el ${fmtDM(a.reprog.el)}</div></div>`:''}
+ ${a.estado==='Por reprogramar'?`<div class="alert danger">${I.warn}<div><b>Médico ausente este día</b>Contacta al paciente al ${p.movil} y reprograma la cita.</div></div>`:''}
+ ${past?`<div class="alert info">${I.info}<div><b>Solo lectura</b>Las citas de días pasados no se pueden modificar.</div></div>`:''}
+ </div>${acts.length?`<div class="mf" style="flex-wrap:wrap;border-top:1px solid #eef2f5;padding-top:16px">${acts.reverse().join('')}</div>`:''}</div></div>`;
+}
+
+/* ---------- ADM-05 · registrar cita presencial (panel lateral) ---------- */
+const AB=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const RLABEL={week:'esta semana',month:'este mes',next:'el próximo mes'};
+function schedText(d){const k=Object.keys(d.sched).map(Number).sort();const consec=k.every((v,i)=>i===0||v===k[i-1]+1);
+ const days=consec&&k.length>2?`${AB[k[0]]} a ${AB[k[k.length-1]]}`:k.map(x=>AB[x]).join(', ');
+ const hrs=new Set(k.map(x=>d.sched[x].join('-')));return days+(hrs.size===1?` ${d.sched[k[0]][0]} – ${d.sched[k[0]][1]}`:'')}
+function docRef(d){const p=d.name.split(' ');return `${p[0]==='Dra.'?'La':'El'} ${p[0]} ${p[2]}`}
+function daysBetween(a,b){const o=[];for(let d=a;d<=b;d=addDays(d,1))o.push(d);return o}
+function rangeDays(r){const t=D(TODAY);
+ if(r==='week'){const dow=(t.getDay()+6)%7;return daysBetween(TODAY,addDays(TODAY,6-dow))}
+ if(r==='month')return daysBetween(TODAY,iso(new Date(t.getFullYear(),t.getMonth()+1,0)));
+ return daysBetween(iso(new Date(t.getFullYear(),t.getMonth()+1,1)),iso(new Date(t.getFullYear(),t.getMonth()+2,0)))}
+const docOk=(d,cob)=>!(cob==='Seguro'&&d.seguro===false);
+function dayLabel(d){const x=D(d);return `${AB[x.getDay()]} ${pad(x.getDate())}/${pad(x.getMonth()+1)}${d===TODAY?' · Hoy':''}`}
+function firstFreeIn(docId,days){for(const d of days){const f=freeSlots(docId,d);if(f.length)return{date:d,time:f[0],n:f.length}}return null}
+function reniecData(dni){const p=pat(dni);if(RENIEC_FAKE[dni])return RENIEC_FAKE[dni];
+ if(p)return{nombres:p.nombres,apP:p.apP,apM:p.apM,nac:p.nac||'1990-01-01',sexo:p.sexo||'F',direccion:p.direccion||'Av. Arequipa 2450',distrito:p.distrito||'Lince'};
+ const r=rng('rn'+dni),n=POOL[Math.floor(r()*POOL.length)];
+ return{nombres:n[0],apP:n[1],apM:POOL[Math.floor(r()*POOL.length)][2],nac:`${1950+Math.floor(r()*50)}-0${1+Math.floor(r()*9)}-1${Math.floor(r()*9)}`,sexo:n[3],direccion:'Calle Los Pinos 128',distrito:'San Borja'}}
+function openWI(dni){const p=pat(dni);S.drawer=null;S.modal=null;
+ S.wi={dni,esp:'Oncología médica',cob:p?p.cobertura:'Particular',doc:null,q:'',range:'week',date:null,cal:false,calY:2026,calM:9,open:{},sel:null,err:'',done:null};render()}
+function slotGrid(docId,date){const sh=shift(docId,date),free=new Set(freeSlots(docId,date)),w=S.wi;
+ return sh.slots.map(t=>{const on=w.sel&&w.sel.date===date&&w.sel.time===t;return free.has(t)?`<button class="slot ${on?'on':''}" onclick="A.wiSlot('${date}','${t}')">${t}</button>`:`<button class="slot taken" disabled>${t}</button>`}).join('')}
+function miniCal(){const w=S.wi,y=w.calY,m=w.calM,days=monthDays(y,m),lead=(D(days[0]).getDay()+6)%7;
+ const docs=w.doc?[DOC[w.doc]]:DOCS.filter(d=>d.esp===w.esp&&docOk(d,w.cob));
+ let cells='';for(let i=0;i<lead;i++)cells+=`<span class="out">${D(addDays(days[0],i-lead)).getDate()}</span>`;
+ days.forEach(d=>{const dn=D(d).getDate(),sh=docs.filter(x=>shift(x.id,d)&&!blockFor(x.id,d));
+  if(d<TODAY||!sh.length){cells+=`<button class="none" disabled>${dn}</button>`;return}
+  const free=sh.reduce((s,x)=>s+freeSlots(x.id,d).length,0),cls=free===0?'full':free<=3?'few':'ok';
+  cells+=`<button class="${cls} ${d===TODAY?'today':''} ${w.date===d?'sel':''}" ${free?`onclick="A.wiPickDate('${d}')"`:'disabled'} title="${free} libres">${dn}</button>`});
+ return `<div class="cal-pop" onclick="event.stopPropagation()"><div class="cp-h"><button onclick="A.wiCalNav(-1)">‹</button><b>${cap1(MES[m])} ${y}</b><button onclick="A.wiCalNav(1)">›</button></div><div class="mini">${['L','M','M','J','V','S','D'].map(x=>`<i>${x}</i>`).join('')}${cells}</div><div class="cp-leg"><span><i class="ok"></i>Con cupos</span><span><i class="few"></i>Pocos</span><span><i class="full"></i>Lleno</span></div></div>`}
+function emptyWI(t,s,extra){return `<div class="wi-empty">${ILLUS}<h3>${t}</h3><p>${s}</p>${extra||''}</div>`}
+function renderWI(){
+ const root=document.getElementById('wi-root'),w=S.wi;if(!w){root.innerHTML='';return}
+ const done=w.done&&appt(w.done),p=pat(w.dni);
+ const head=`<div class="wi-top"><button class="back" onclick="A.wiClose()">${I.chevL} Búsqueda de paciente</button><button class="x" onclick="A.wiClose()">×</button></div>
+ <div class="wi-pt"><div><h2>${p?esc(fullName(p)):'Paciente nuevo'}</h2><small>${p?p.tipoDoc:'DNI'} ${esc(w.dni)} · ${p?'sin reserva para hoy':'sin reserva'}</small></div>${p&&p.hc?`<span class="badge b-green">HC ${p.hc}</span>`:'<span class="badge b-orange">Sin historia clínica</span>'}</div>`;
+ let body,foot;
+ if(done){S.code=p.hc?'ADM-05 · registrada con HC':'ADM-05 · registrada sin HC';const d=DOC[done.doc],x=D(done.date);
+  const fecha=`${done.date===TODAY?'Hoy, '+DOW[x.getDay()].toLowerCase():DOW[x.getDay()]} ${fmtDM(done.date)} · ${done.time}`;
+  const cobChip=done.cobEstado==='Particular'?'<span class="badge b-cy">Particular</span>':`<span class="badge" style="background:#fde0b8;color:#8a4a08">${done.cobEstado}</span>`;
+  const it=(ic,l,v)=>`<div class="sum-it"><span class="sic">${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
+  body=`<div class="ok-banner"><span class="okic">${I.cal}</span><div><b>Cita registrada</b><small>Estado Programada · Código ${done.code}</small></div></div>
+  <div class="sum"><div class="sum-top"><span class="sic lg">${I.cal}</span><div><small>Fecha y hora</small><b class="when">${fecha}</b></div></div>
+  <div class="sum-grid">${it(I.plus,'Especialidad',d.esp)}${it(I.userSm,'Médico',d.name)}${it(I.hosp,'Consultorio',d.cons.replace('piso','Piso'))}${it(I.check,'Cobertura',cobChip)}</div>
+  <div class="sum-foot">${I.userSm} Registrada por ${USER.name} · ${USER.code} · hoy ${done.regAt}</div></div>
+  ${!p.hc?`<div class="alert warn">${I.warn}<div><b>Falta la historia clínica</b>Revisa los datos del paciente para crear su HC antes de la admisión.</div></div>`:''}`;
+  foot=`<button class="btn-o" onclick="A.wiFinish()">Finalizar</button><button class="btn" onclick="A.wiReview()">Revisar datos del paciente</button>`;
+ } else {
+  const docs=DOCS.filter(d=>d.esp===w.esp),doc=w.doc&&DOC[w.doc];
+  const fields=`<div class="grid2"><label class="fld"><span>Especialidad</span><select onchange="A.wiSet('esp',this.value)">${ESPS.map(e=>`<option ${e===w.esp?'selected':''}>${e}</option>`).join('')}</select></label><label class="fld"><span>Cobertura</span><select onchange="A.wiSet('cob',this.value)">${['Particular','Seguro','Convenio'].map(e=>`<option ${e===w.cob?'selected':''}>${e}</option>`).join('')}</select></label>
+  <div class="fld full" style="position:relative"><span>Médicos</span><div class="inp-icon">${I.search}<input id="wi-q" value="${esc(w.q)}" placeholder="Buscar médico" autocomplete="off" oninput="A.wiQ(this.value)" onfocus="A.wiSugg(true)" onblur="setTimeout(()=>A.wiSugg(false),150)">${w.q?`<button class="clr" onmousedown="event.preventDefault();A.wiClearDoc()">×</button>`:''}</div><div class="sugg" id="wi-sugg"></div></div></div>`;
+  const tools=`<div class="seg">${[['week','Esta semana'],['month','Este mes'],['next','Próx. mes']].map(([k,l])=>`<button class="${!w.date&&w.range===k?'on':''}" onclick="A.wiRange('${k}')">${l}</button>`).join('')}</div>${w.date?`<span class="dchip">${dayLabel(w.date).replace(' · Hoy','')}<button onclick="A.wiClearDate()">×</button></span>`:''}<div style="position:relative"><button class="icon-btn ${w.cal?'on':''}" title="Elegir fecha" onclick="event.stopPropagation();A.wiCal()">${I.cal}</button>${w.cal?miniCal():''}</div>`;
+  const days=w.date?[w.date]:rangeDays(w.range);let content='';
+  if(!doc){S.code='ADM-05 · sin médico';
+   const rows=docs.map(d=>({d,nf:firstFreeIn(d.id,days),ok:docOk(d,w.cob)})).filter(x=>x.nf).sort((a,b)=>(b.ok-a.ok)||(a.nf.date+a.nf.time).localeCompare(b.nf.date+b.nf.time));
+   content=rows.map(({d,nf,ok})=>`<div class="doc-row ${ok?'':'dis'}"><div class="avatar sm">${I.userSm}</div><div class="grow"><b>${d.name}</b><small>${schedText(d)} · ${d.seguro===false?'No acepta seguro':'Acepta seguros'}</small></div><div class="nx"><small>Próximo cupo</small><b>${fmtShort(nf.date)} · ${nf.time}</b></div><div class="nb">${ok?`<span class="badge ${nf.n>3?'b-green':'b-orange'}">${nf.n} libre${nf.n>1?'s':''} ${nf.date===TODAY?'hoy':'ese día'}</span>`:'<span style="font-size:12px;color:#46545f">Solo particular</span>'}</div><button class="btn-o sm" ${ok?'':'disabled'} onclick="A.wiDoc('${d.id}')">Elegir</button></div>`).join('')
+    ||emptyWI(`No hay médicos con cupo ${w.date?'el '+dayLabel(w.date):RLABEL[w.range]}`,'Prueba con otro rango, otra fecha u otra especialidad.');
+  } else if(!docOk(doc,w.cob)){S.code='ADM-05 · solo particular';
+   content=`<div class="alert warn" style="margin-top:0">${I.warn}<div><b>${doc.name} no acepta seguro</b>Cambia la cobertura a Particular o elige otro médico.</div></div>`;
+  } else if(w.date){S.code='ADM-05 · fecha elegida';const sh=shift(doc.id,w.date);
+   content=sh&&!blockFor(doc.id,w.date)?`<div class="slots">${slotGrid(doc.id,w.date)}</div><div class="slot-leg"><span><i></i>Libre</span><span><i class="on"></i>Seleccionado</span><span><i class="tk"></i>Ocupado</span></div>`
+    :emptyWI(`${docRef(doc)} no atiende el ${dayLabel(w.date)}`,'Elige otra fecha en el calendario.');
+  } else {const dd=days.filter(d=>shift(doc.id,d)&&!blockFor(doc.id,d)),tot=dd.reduce((s,d)=>s+freeSlots(doc.id,d).length,0);
+   if(!tot){S.code='ADM-05 · sin turnos en el rango';const nf=nextFree(doc.id),nk=w.range==='week'?['month','Ver este mes']:w.range==='month'?['next','Ver próximo mes']:null;
+    content=emptyWI(`${docRef(doc)} no tiene turnos ${RLABEL[w.range]}`,nf?`Próximo cupo: ${dayLabel(nf.date).replace(' · Hoy','')} · ${nf.time}`:'Sin cupos en las próximas semanas',nk?`<button class="link" onclick="A.wiRange('${nk[0]}')">${nk[1]}</button>`:'');
+   } else {S.code='ADM-05 · turnos disponibles';const firstOpen=dd.find(d=>freeSlots(doc.id,d).length);
+    content=dd.map(d=>{const n=freeSlots(doc.id,d).length,sh=shift(doc.id,d),open=w.open[d]??(d===firstOpen||(w.sel&&w.sel.date===d));
+     return `<div class="acc"><div class="acc-h" onclick="A.wiAcc('${d}',${!open})"><b>${dayLabel(d)}</b><span class="muted">&nbsp;· ${doc.cons.split(' · ')[0]} · ${sh.start} – ${sh.end}</span><span class="acc-n">${n?n+' turno'+(n>1?'s':''):'Lleno'}</span><span class="chev ${open?'up':''}">${I.chevR}</span></div>${open?`<div class="slots acc-b">${slotGrid(doc.id,d)}</div>`:''}</div>`}).join('');
+   }
+  }
+  body=fields+`<div class="wi-sec"><b>${doc?(w.date?'Horarios disponibles':'Turnos disponibles'):'Médicos con cupo'}</b><div class="wi-tools">${tools}</div></div>${w.err?`<div class="alert danger" style="margin:0 0 12px">${I.warn}<div>${w.err}</div></div>`:''}${content}`;
+  foot=`<button class="btn-o" onclick="A.wiClose()">Cerrar</button><button class="btn" ${w.sel&&doc&&docOk(doc,w.cob)?'':'disabled'} onclick="A.wiRegister()">Registrar cita</button>`;
+ }
+ root.innerHTML=`<div class="wi-ov" onclick="if(event.target===this)A.wiClose()"><div class="wi" onclick="A.wiCalClose()">${head}<div class="wi-body"><div class="wi-scroll">${body}</div><div class="wi-foot">${foot}</div></div></div></div>`;
+ renderDemo();
+}
+
+/* ---------- panel derecho: DNIs de prueba ---------- */
+const TEST_DNIS=[
+ {g:'Pacientes registrados',dni:'08225497',desc:'Particular · datos al día · WhatsApp autorizado'},
+ {g:'Pacientes registrados',dni:'06655210',desc:'Seguro · dos reservas hoy · datos sin revisión hace más de un año'},
+ {g:'Pacientes registrados',dni:'08876543',desc:'Seguro · reserva reprogramada por WhatsApp'},
+ {g:'Pacientes registrados',dni:'07655432',desc:'Reserva cancelada desde la app'},
+ {g:'Pacientes registrados',dni:'09134567',desc:'Posible historia clínica duplicada'},
+ {g:'Pacientes registrados',dni:'10293847',desc:'Seguro · sin reserva → registrar cita presencial'},
+ {g:'Pacientes nuevos (crear HC)',dni:'45879632',name:'Martín Alonso Quispe Huamán',desc:'Se valida con RENIEC'},
+ {g:'Pacientes nuevos (crear HC)',dni:'78451236',name:'Sofía Valeria Torres Quispe',desc:'Menor de edad · representante DNI 40125896'},
+ {g:'Pacientes nuevos (crear HC)',dni:'002317845',tipo:'CE',name:'Carné de extranjería',desc:'Ingreso manual, sin RENIEC'},
+ {g:'Pacientes nuevos (crear HC)',dni:'40404040',name:'Cualquier otro DNI',desc:'RENIEC simulado genera los datos'},
+];
+function railStatus(dni){const p=pat(dni);if(!p)return['No registrado','st-gray'];if(!p.hc)return['Sin HC','st-orange'];
+ const t=ST.appts.filter(a=>a.dni===dni&&a.date===TODAY).sort((x,y)=>x.time.localeCompare(y.time)),act=t.filter(isActive);
+ if(act.length)return[act.length>1?`${act.length} reservas hoy`:`Reserva hoy ${act[0].time}`,'st-green'];
+ if(t.some(a=>a.admitted))return['Admitida hoy','st-blue'];
+ if(t.length)return[t[0].estado==='Cancelada'?'Cancelada':t[0].estado,'st-red'];
+ return['Sin reserva hoy','st-gray']}
+function renderRail(){const el=document.getElementById('rail');
+ if(S.railMin){el.className='rail min';el.innerHTML=`<button class="rail-tog" title="Mostrar DNIs de prueba" onclick="A.railToggle()">${I.chevL}</button><div class="rail-v">DNIs de prueba</div>`;return}
+ el.className='rail';let g='',h='';
+ TEST_DNIS.forEach(t=>{if(t.g!==g){g=t.g;h+=`<div class="rail-g">${g}</div>`}const p=pat(t.dni),[st,cls]=railStatus(t.dni),cur=S.route==='search'&&S.search.shown===t.dni;
+  h+=`<button class="ti ${cur?'on':''}" onclick="A.testDni('${t.dni}','${t.tipo||(p&&p.tipoDoc)||'DNI'}')"><div class="ti-top"><code>${t.tipo||'DNI'} ${t.dni}</code><span class="st ${cls}">${st}</span></div><b>${esc(p?fullName(p):t.name)}</b><small>${t.desc}</small></button>`});
+ el.innerHTML=`<div class="rail-h"><b>DNIs de prueba</b><button class="rail-tog" title="Ocultar" onclick="A.railToggle()">${I.chevR}</button></div>
+ <p class="rail-sub">Clic para buscarlo en Admisión. Fecha simulada: lun 05/10/2026 · ${NOW}.</p>${h}
+ <button class="reset" style="margin-top:12px" onclick="A.reset()">Reiniciar datos de demo</button>`}
+
+/* ---------- demo panel & sidebar ---------- */
+const SCEN=[
+ ['Búsqueda (ADM-01)',[
+  ['ADM-01d','Con reserva y con HC','08225497'],['ADM-01f','Con HC sin reserva','10293847'],['ADM-01g','No está en la BD → registrar paciente','45879632'],['ADM-01j','Varias reservas el mismo día','06655210'],['ADM-01l','Reserva cancelada','07655432'],['ADM-01m','Posible HC duplicada','09134567'],['ADM-02c','Reserva reprogramada','08876543']]],
+ ['Historia clínica (ADM-06)',[['ADM-06a','Registrar HC · validado con RENIEC','h:a'],['ADM-06b','Documento extranjero (CE)','h:b'],['ADM-06c','RENIEC no responde','h:c'],['ADM-06d','Errores al guardar','h:d'],['ADM-06e','Paciente menor de edad','h:e'],['ADM-06h','HC creada','h:h']]],
+ ['Datos del paciente (ADM-07)',[['ADM-07a','Datos al día','r:a'],['ADM-07b','Actualizar datos','r:b'],['ADM-07c','Sin revisión hace más de un año','r:c']]],
+ ['Datos de la atención (ADM-08)',[['ADM-08a','Paciente particular','x:08a'],['ADM-08b','Paciente con seguro','x:08b'],['ADM-08c','La aseguradora no responde','x:08c'],['ADM-08d','Afiliación no vigente','x:08d'],['ADM-08e','Con carta de garantía','x:08e']]],
+ ['Servicios (ADM-09 / 10)',[['ADM-09a','Servicios agregados','x:09a'],['ADM-09b','Buscador con resultados','x:09b'],['ADM-09c','Servicio no disponible','x:09c'],['ADM-09d','Servicio no cubierto por el seguro','x:09d'],['ADM-09e','Paciente particular','x:09e'],['ADM-09f','Con historial de órdenes','x:09f'],['ADM-10a','Agregar servicio (nuevo ítem)','x:10a']]],
+ ['Recordatorios WhatsApp (ADM-11)',[['ADM-11a','Solicitar consentimiento','c:a'],['ADM-11b','No acepta','c:b'],['ADM-11c','Ya autorizado','c:c'],['ADM-11d','Paciente menor de edad','c:d']]],
+ ['Cita presencial (ADM-05)',[
+  ['ADM-05','Sin médico seleccionado','w:none'],['ADM-05','Médico elegido · turnos de la semana','w:doc'],['ADM-05','Médico sin turnos en el rango','w:empty'],['ADM-05','Elegir otra fecha (calendario)','w:cal'],['ADM-05','Fecha elegida','w:date'],['ADM-05','Turno ocupado al registrar','w:race'],['ADM-05','Cita registrada · con HC','w:okhc']]],
+ ['Agenda (ADM-03 / 04)',[
+  ['ADM-03a','Agenda mensual · Dr. Paredes','m:paredes:9'],['ADM-03b','Sin médico seleccionado','m::9'],['ADM-03c','Médico sin agenda en el mes','m:raul:9'],['ADM-03d','Mes pasado','m:paredes:8'],['ADM-04a','Día lleno (hoy)','d:paredes:2026-10-05'],['ADM-04b','Día con cupos libres','d:paredes:2026-10-06'],['ADM-04c','Día sin citas','d:paredes:2026-10-29'],['ADM-04d','Día pasado','d:paredes:2026-10-01'],['ADM-03e','Día bloqueado · ausencia','d:paredes:2026-10-23']]]];
+function renderDemo(){
+ const dm=document.getElementById('demo');dm.className=S.demoOpen?'open':'';dm.style.right=S.wi?'auto':'';dm.style.left=S.wi?'80px':'';
+ document.getElementById('demo').innerHTML=`<div class="dp">${SCEN.map(([g,items])=>`<h4>${g}</h4>${items.map(([c,l,v])=>`<button class="sc" onclick="A.scen('${v}')"><code>${c}</code><span>${l}${v.match(/^\d/)?`<small>DNI ${v}</small>`:''}</span></button>`).join('')}`).join('')}
+ <label class="sim">Aseguradora: <select onchange="S.insMode=this.value" style="border:1px solid var(--b);border-radius:6px;padding:2px 4px;font-size:12px">${[['ok','valida la cobertura'],['down','no responde'],['expired','afiliación no vigente']].map(([k,l])=>`<option value="${k}" ${S.insMode===k?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="sim"><input type="checkbox" ${S.reniecDown?'checked':''} onchange="S.reniecDown=this.checked"> Simular RENIEC sin respuesta (próximo registro de HC)</label>
+ <label class="sim"><input type="checkbox" ${S.simRace?'checked':''} onchange="S.simRace=this.checked"> Simular turno ocupado al registrar (ADM-05)</label>
+ <p class="muted" style="font-size:11px;margin:10px 4px 0">Fecha simulada: lunes 05/10/2026 · ${NOW}. Los cambios (citas, HC, admisiones) se mantienen mientras no recargues la página.</p><button class="reset" onclick="A.reset()">Reiniciar datos de demo</button></div>
+ <button class="dbtn" onclick="A.toggleDemo()">Escenarios <code>${S.code}</code></button>`}
+function renderSidebar(){
+ const inAg=['month','day'].includes(S.route);
+ document.getElementById('sidebar').innerHTML=`<div class="logo">${LOGO}</div><button class="sb-btn" title="Expandir" onclick="A.toast('Menú lateral fuera del alcance del prototipo')">${I.chev}</button><button class="sb-btn" title="Configuración" onclick="A.toast('Módulo fuera del alcance del prototipo')">${I.gear}</button><button class="sb-btn" title="Inventario" onclick="A.toast('Módulo fuera del alcance del prototipo')">${I.box}</button><button class="sb-btn ${!inAg?'active':''}" title="Admisión" onclick="A.newSearch()">${I.hosp}</button><button class="sb-btn ${inAg?'active':''}" title="Agenda médica" onclick="A.openAgenda()">${I.globe}</button><button class="sb-btn out" title="Cerrar sesión" onclick="A.toast('Cerrar sesión deshabilitado en el prototipo')">${I.logout}</button>`}
+
+/* ---------- render principal ---------- */
+function render(){
+ menuSeq=0;
+ const main=document.getElementById('main');
+ const v={search:vSearch,wizard:vWizard,hc:vHC,hcDone:vHCDone,done:vDone,month:vMonth,day:vDay}[S.route];
+ main.innerHTML=v();
+ renderModal();renderDrawer();renderSidebar();renderDemo();renderWI();renderRail();
+ if(S.route==='wizard'&&S.wz.step===4)initSig();
+}
+function initSig(){const c=document.getElementById('sig');if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=2.4;ctx.lineCap='round';ctx.strokeStyle='#0d4a68';
+ if(S.wz.d.sigData){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0);img.src=S.wz.d.sigData}
+ let drawing=false;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{drawing=true;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);c.setPointerCapture(e.pointerId);const ph=c.parentNode.querySelector('.ph2');if(ph)ph.remove()};
+ c.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()};
+ c.onpointerup=()=>{if(drawing){drawing=false;S.wz.d.signed=true;S.wz.d.sigData=c.toDataURL()}}}
+
+/* ---------- acciones ---------- */
+const A={
+ render,
+ toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),3200)},
+ menu(e,id){e.stopPropagation();document.querySelectorAll('.menu.open').forEach(m=>{if(m.id!==id)m.classList.remove('open')});document.getElementById(id).classList.toggle('open')},
+ set(t,k,v){if(t==='m')S.modal.f[k]=v;else getF(t)[k]=v;if(t==='rv'){const el=document.getElementById('before-'+k);if(el)el.style.display=(v??'')!==(S.wz.ef['_'+k]??'')?'':'none'}if(t==='wz'&&['aseguradora','poliza'].includes(k))S.wz.d.covOk=false;if(t==='wz'&&k==='pago')render()},
+ toggleDemo(){S.demoOpen=!S.demoOpen;renderDemo()},
+ reset(){initStore();initUI();render();A.toast('Datos de demo reiniciados')},
+ scen(v){S.demoOpen=false;S.modal=null;S.drawer=null;
+  if(v.startsWith('m:')){const[,doc,m]=v.split(':');S.ag={esp:'Oncología médica',doc:doc||null,y:2026,m:+m};S.agBack=null;S.route='month';render();return}
+  if(v==='45879632'){delete ST.patients['45879632'];ST.appts=ST.appts.filter(a=>a.dni!=='45879632')}
+  if(v.startsWith('h:')){S.ctx=null;A.scenHC(v.slice(2));return}
+  if(v.startsWith('c:')){A.scenC(v.slice(2));return}
+  if(v.startsWith('x:')){A.scenX(v.slice(2));return}
+  if(v.startsWith('r:')){const k=v.slice(2),dni=k==='c'?'06655210':'08225497';const a=ST.appts.filter(x=>x.dni===dni&&x.date===TODAY&&isActive(x)).sort((x,y)=>x.time.localeCompare(y.time))[0];
+   if(!a){A.toast('La cita de demo ya fue admitida · reinicia los datos','warn');return}
+   const p=pat(dni);if(k==='a')p.review={date:'2026-08-12',by:'Luis Ramos (ADM-03)'};if(k==='c')p.review={date:'2025-07-20',by:'Luis Ramos (ADM-03)'};
+   A.startAdmission(a.id);A.goStep(2);if(k==='b'){A.rvEdit('contacto');S.wz.ef.movil='956 300 118';render()}return}
+  if(v.startsWith('w:')){A.scenWI(v.slice(2));return}
+  if(v.startsWith('d:')){const[,doc,d]=v.split(':');A.openDay(doc,d);return}
+  S.ctx=null;S.route='search';S.search={tipo:'DNI',doc:v,shown:null,err:''};A.search()},
+ search(){const s=S.search;const doc=(s.doc||'').trim();s.err='';
+  if(!doc){s.err='Ingresa el número de documento.';s.shown=null;render();return}
+  if(s.tipo==='DNI'&&!/^\d{8}$/.test(doc)){s.err='El DNI debe tener 8 dígitos.';s.shown=null;render();return}
+  s.shown=doc;render()},
+ clearSearch(){S.search={tipo:'DNI',doc:'',shown:null,err:''};render();setTimeout(()=>document.getElementById('doc')?.focus(),0)},
+ newSearch(){S.ctx=null;S.route='search';A.clearSearch()},
+ backToSearch(){S.route='search';S.search.shown=S.search.shown||null;render()},
+ showResult(dni){S.route='search';S.search={tipo:(pat(dni)&&pat(dni).tipoDoc)||S.search.tipo||'DNI',doc:dni,shown:dni,err:''};render()},
+ startAdmission(id){const a=appt(id);S.drawer=null;S.modal=null;S.wz={id,step:1,d:null,att:null,cons:null,sub:'atencion',edit:null,ef:null,reviewed:false,showSens:false};S.err='';S.search.doc=a.dni;S.search.shown=a.dni;S.route='wizard';render();window.scrollTo(0,0)},
+ goStep(n){const w=S.wz,a=appt(w.id),p=pat(a.dni);S.err='';
+  if(n>=2&&!w.d){w.d={dni:p.dni,nombres:p.nombres,apP:p.apP,apM:p.apM,nac:p.nac,sexo:p.sexo,movil:p.movil,correo:p.correo,direccion:p.direccion,distrito:p.distrito,cobertura:p.cobertura,aseguradora:p.aseguradora,poliza:p.poliza,covOk:false,services:[citaItem(a)],pago:'Boleta'}}
+  if(n===3&&w.step===2){if(w.edit){A.toast('Guarda o cancela los cambios para continuar','warn');return}
+   if(reviewInfo(p).stale&&!w.reviewed){A.toast('Confirma que revisaste los datos con el paciente','warn');return}
+   Object.assign(w.d,{cobertura:p.cobertura,aseguradora:p.aseguradora,covOk:true})}
+  if(n===3){if(!w.att)A.initAtt();if(w.step===2)w.sub='atencion'}
+  if(n===4&&w.step===3){if(w.sub!=='servicios'){A.toServicios();return}if(!w.d.services.length){A.toast('Agrega al menos un servicio','warn');return}Object.assign(w.d,{cobertura:w.att.cobertura,aseguradora:w.att.cobertura==='Seguro'?pat(a.dni).aseguradora:'',pago:w.att.docEmit,covOk:true})}
+  w.step=n;render();window.scrollTo(0,0)},
+ setCov(c){S.wz.d.cobertura=c;S.wz.d.covOk=false;render()},
+ verifyCov(){const d=S.wz.d;if(!d.aseguradora||!d.poliza){S.err='Indica la aseguradora y el N° de póliza.';render();return}S.err='';d.covOk=true;render();A.toast('Cobertura verificada en línea','ok')},
+ addSvc(){const v=document.getElementById('addsvc').value;if(!v)return;const e=EXTRAS.find(x=>x[0]===v);S.wz.d.services.push({name:e[0],price:e[1]});render()},
+ rmSvc(i){S.wz.d.services.splice(i,1);render()},
+ clearSig(){S.wz.d.signed=false;S.wz.d.sigData=null;render()},
+ finish(){const w=S.wz,d=w.d,a=appt(w.id),p=pat(a.dni);
+  const t=totals(d);
+  a.estado='Confirmada';a.llegada=a.llegada||NOW;a.admitted=true;a.admNo='ADM-2026-00'+(++ST.admSeq);a.monto=t.paga;a.pago=d.pago;a.cob=d.cobertura+(d.cobertura==='Seguro'?' · '+d.aseguradora:'');a.proviene=d.cobertura;
+  a.turno=DOC[a.doc].short.replace('Con. ','C')+'-'+pad(ST.appts.filter(x=>x.doc===a.doc&&x.date===a.date&&x.admitted&&x.time<=a.time).length);
+  S.done=a.id;S.route='done';render();A.toast('Admisión registrada','ok');window.scrollTo(0,0)},
+ showTicket(id){S.drawer=null;S.done=id;S.route='done';render()},
+ goHC(dni,ret){const p=pat(dni);S.drawer=null;S.modal=null;S.wi=null;S.err='';
+  const f=p?{dni,nombres:p.nombres,apP:p.apP,apM:p.apM,nac:p.nac||'',sexo:p.sexo||'',movil:p.movil||'',correo:p.correo||'',direccion:p.direccion||'',distrito:p.distrito||'',cobertura:p.cobertura||'Particular',aseguradora:p.aseguradora||'',poliza:p.poliza||''}:{dni,cobertura:'Particular'};
+  S.hc={dni,isNew:!p,ret:ret||null,f};if(!ret)S.search={tipo:'DNI',doc:dni,shown:dni,err:''};S.route='hc';render();window.scrollTo(0,0)},
+ hcBack(){S.err='';const r=S.hc.ret;S.hc=null;if(r&&r.type==='newAppt'){A.openDay(r.doc,r.date);A.openNewAppt(r.doc,r.date,r.time);return}A.showResult(S.search.shown)},
+ reniec(t){const f=t==='hc'?S.hc.f:S.modal.f;const dni=t==='hc'?S.hc.dni:f.dni;const p=pat(dni);let data=RENIEC_FAKE[dni];
+  if(!data&&p)data={nombres:p.nombres,apP:p.apP,apM:p.apM,nac:p.nac||'1990-01-01',sexo:p.sexo||'F',direccion:p.direccion||'Av. Arequipa 2450',distrito:p.distrito||'Lince'};
+  if(!data){const r=rng('rn'+dni),n=POOL[Math.floor(r()*POOL.length)];data={nombres:n[0],apP:n[1],apM:POOL[Math.floor(r()*POOL.length)][2],nac:`${1950+Math.floor(r()*50)}-0${1+Math.floor(r()*9)}-1${Math.floor(r()*9)}`,sexo:n[3],direccion:'Calle Los Pinos 128',distrito:'San Borja'}}
+  Object.keys(data).forEach(k=>{if(!f[k])f[k]=data[k]});if(t==='hc')render();else renderModal();A.toast('Datos obtenidos de RENIEC','ok')},
+ saveHC(){const f=S.hc.f;const req=['nombres','apP','apM','nac','sexo','movil','direccion','distrito'];
+  if(req.some(k=>!f[k])){S.err='Completa los campos obligatorios (*).';render();return}
+  if(f.cobertura==='Seguro'&&!f.aseguradora){S.err='Indica la aseguradora.';render();return}
+  const dni=S.hc.dni;let p=pat(dni);if(!p){ST.patients[dni]={tipoDoc:'DNI',dni};p=pat(dni)}
+  Object.assign(p,{nombres:f.nombres,apP:f.apP,apM:f.apM,nac:f.nac,sexo:f.sexo,movil:f.movil,correo:f.correo||'',direccion:f.direccion,distrito:f.distrito,cobertura:f.cobertura,aseguradora:f.cobertura==='Seguro'?f.aseguradora:'',poliza:f.poliza||'',hc:p.hc||String(++ST.hcSeq)});
+  S.err='';const r=S.hc.ret;S.hc=null;A.toast(`Historia clínica HC ${p.hc} creada · ahora registra la cita`,'ok');
+  if(r&&r.type==='newAppt'){A.openDay(r.doc,r.date);A.openNewAppt(r.doc,r.date,r.time,dni);return}
+  A.walkIn(dni)},
+ dupeContinue(dni){pat(dni).dupe.ok=true;render()},
+ openArchivo(dni){S.modal={type:'archivo',dni,f:{}};renderModal()},
+ doArchivo(){const p=pat(S.modal.dni);p.dupe.sent='ARC-0'+(++ST.arcSeq);S.modal=null;render();A.toast(`Caso ${p.dupe.sent} derivado a Archivo`,'ok')},
+ // cancelar / reprogramar
+ openCancel(id){S.drawer=null;S.modal={type:'cancel',id,f:{}};render()},
+ doCancel(){const m=S.modal,a=appt(m.id);if(!m.f.motivo){m.err='Selecciona un motivo.';renderModal();return}
+  a.estado='Cancelada';a.cancel={motivo:m.f.motivo+(m.f.coment?' · '+m.f.coment:''),el:TODAY,por:USER.name};S.modal=null;
+  if(S.route==='wizard'){S.route='search';S.search.shown=a.dni}
+  render();A.toast('Cita cancelada · el horario quedó libre','ok')},
+ openReprog(id){S.drawer=null;const a=appt(id);S.modal={type:'reprog',id,f:{doc:a.doc}};render()},
+ rpDoc(v){S.modal.f={doc:v};renderModal()},
+ rpDate(d){S.modal.f.date=d;S.modal.f.time=null;renderModal()},
+ rpTime(t){S.modal.f.time=t;renderModal()},
+ doReprog(){const m=S.modal,a=appt(m.id);if(!m.f.date||!m.f.time){m.err='Elige el día y la hora.';renderModal();return}
+  a.reprog={from:a.date,fromTime:a.time,el:TODAY,por:'Admisión presencial'};a.date=m.f.date;a.time=m.f.time;a.doc=m.f.doc;a.estado='Reprogramada';a.llegada=null;S.modal=null;
+  if(S.route==='wizard'&&a.date!==TODAY){S.route='search';S.search.shown=a.dni}
+  render();A.toast(`Cita reprogramada para ${fmtShort(a.date).toLowerCase()} · ${ampm(a.time)}`,'ok')},
+ arrive(id){const a=appt(id);a.llegada=NOW;a.estado='Confirmada';render();A.toast('Llegada registrada a las '+NOW,'ok')},
+ noShow(id){const a=appt(id);a.estado='No-show';render();A.toast('Cita marcada como no-show','warn')},
+ closeModal(){S.modal=null;renderModal()},
+ openDrawer(id){S.drawer=id;renderDrawer()},
+ closeDrawer(){S.drawer=null;renderDrawer()},
+ // agenda
+ openAgenda(){const from=S.route;let doc='paredes';if(S.route==='wizard')doc=appt(S.wz.id).doc;
+  S.agBack=['search','wizard','hc','done'].includes(from)?{label:'Volver a la admisión',route:from}:null;
+  S.ag={esp:DOC[doc].esp,doc,y:2026,m:9};S.route='month';render();window.scrollTo(0,0)},
+ agBack(){const r=S.agBack.route;S.agBack=null;S.route=r;render()},
+ setEsp(e){S.ag.esp=e;S.ag.doc=null;render()},
+ setDoc(d){S.ag.doc=d||null;render()},
+ month(n){let m=S.ag.m+n,y=S.ag.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.ag.m=m;S.ag.y=y;render()},
+ monthToday(){S.ag.y=2026;S.ag.m=9;render()},
+ openDay(doc,date){S.drawer=null;S.day={doc,date,f:{},page:1,size:8};S.ag.doc=doc;S.ag.esp=DOC[doc].esp;const d=D(date);S.ag.y=d.getFullYear();S.ag.m=d.getMonth();S.route='day';render();window.scrollTo(0,0)},
+ backMonth(){S.route='month';render()},
+ dayNav(n){S.day.date=addDays(S.day.date,n);S.day.page=1;const d=D(S.day.date);S.ag.y=d.getFullYear();S.ag.m=d.getMonth();render()},
+ filter(k,v){S.day.f[k]=v;S.day.page=1;render();const el=document.getElementById('f-'+k);if(el){el.focus();el.setSelectionRange(v.length,v.length)}},
+ page(n){S.day.page=Math.max(1,n);render()},
+ size(n){S.day.size=+n;S.day.page=1;render()},
+ // cita presencial
+ walkIn(dni){const wp=pat(dni);if(!wp||!wp.hc){A.goHC(dni);return}S.ctx=null;S.route='search';S.search={tipo:wp.tipoDoc||'DNI',doc:dni,shown:dni,err:''};openWI(dni)},
+ // ADM-05 acciones
+ wiClose(){S.wi=null;render()},
+ wiCalClose(){if(S.wi&&S.wi.cal){S.wi.cal=false;renderWI()}},
+ wiSet(k,v){const w=S.wi;if(k==='esp'){w.esp=v;w.doc=null;w.q=''}else w.cob=v;w.sel=null;w.err='';renderWI()},
+ wiQ(v){const w=S.wi;w.q=v;if(!v&&w.doc){w.doc=null;w.sel=null;renderWI();document.getElementById('wi-q')?.focus();return}A.wiSugg(true)},
+ wiSugg(show){const el=document.getElementById('wi-sugg');if(!el||!S.wi)return;if(!show){el.style.display='none';return}const w=S.wi;
+  const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const list=DOCS.filter(d=>d.esp===w.esp&&(!w.q||(w.doc&&w.q===DOC[w.doc].name)||n(d.name).includes(n(w.q))));
+  el.innerHTML=list.map(d=>`<button onmousedown="event.preventDefault();A.wiDoc('${d.id}')"><b>${d.name}</b><small>${schedText(d)} · ${d.seguro===false?'No acepta seguro':'Acepta seguros'}</small></button>`).join('')||'<div class="muted" style="padding:10px;font-size:12px">Sin coincidencias en esta especialidad</div>';el.style.display='block'},
+ wiDoc(id){const w=S.wi;w.doc=id;w.q=DOC[id].name;w.sel=null;w.err='';w.open={};renderWI()},
+ wiClearDoc(){const w=S.wi;w.doc=null;w.q='';w.sel=null;w.err='';renderWI()},
+ wiRange(k){const w=S.wi;w.range=k;w.date=null;w.sel=null;w.open={};w.err='';renderWI()},
+ wiCal(){const w=S.wi;w.cal=!w.cal;if(w.cal){const d=D(w.date||rangeDays(w.range)[0]);w.calY=d.getFullYear();w.calM=d.getMonth()}renderWI()},
+ wiCalNav(n){const w=S.wi;let m=w.calM+n,y=w.calY;if(m<0){m=11;y--}if(m>11){m=0;y++}w.calM=m;w.calY=y;renderWI()},
+ wiPickDate(d){const w=S.wi;w.date=d;w.cal=false;w.sel=null;w.err='';renderWI()},
+ wiClearDate(){const w=S.wi;w.date=null;w.sel=null;renderWI()},
+ wiAcc(d,open){S.wi.open[d]=open;renderWI()},
+ wiSlot(d,t){S.wi.sel={date:d,time:t};S.wi.err='';renderWI()},
+ wiRegister(){const w=S.wi;if(!w||!w.sel)return;const{date,time}=w.sel,doc=w.doc;
+  const taken=ST.appts.some(a=>a.doc===doc&&a.date===date&&a.time===time&&occupies(a));
+  if(S.simRace||taken){if(!taken){const f=pat(ST.pool[3]);ST.appts.push({id:'C'+(ST.seq++),dni:f.dni,doc,date,time,estado:'Programada',canal:'App Detecta',proviene:f.cobertura,motivo:'Consulta ambulatoria',servicio:SERVICIOS[0],reservadoEl:TODAY})}
+   S.simRace=false;w.err=`El turno de ${time} acaba de ocuparse. Elige otro horario.`;w.sel=null;w.open[date]=true;renderWI();return}
+  let p=pat(w.dni);
+  if(!p||!p.hc){w.err='El paciente necesita historia clínica antes de registrar la cita.';renderWI();return}
+  const a={id:'C'+(ST.seq++),dni:p.dni,doc,date,time,estado:'Programada',canal:'Presencial',servicio:SERVICIOS[0],proviene:w.cob,motivo:'Consulta ambulatoria',reservadoEl:TODAY,code:'CT-2026-00'+(++ST.ctSeq),regAt:NOW,cobEstado:w.cob==='Particular'?'Particular':w.cob+' por validar'};
+  ST.appts.push(a);w.done=a.id;w.cal=false;S.search={tipo:'DNI',doc:p.dni,shown:p.dni,err:''};S.route='search';render();A.toast('Cita registrada · '+a.code,'ok')},
+ wiFinish(){const dni=S.wi.dni;S.wi=null;A.showResult(dni)},
+ wiReview(){const a=appt(S.wi.done),p=pat(a.dni);S.wi=null;S.search={tipo:'DNI',doc:p.dni,shown:p.dni,err:''};
+  if(a.date===TODAY){A.startAdmission(a.id);A.goStep(2);return}
+  A.showResult(p.dni);A.toast('La admisión se habilita el día de la cita')},
+ scenWI(k){const dni='10293847';
+  ST.appts=ST.appts.filter(a=>!(a.doc==='lozano'&&a.date===TODAY&&a.reservadoEl===TODAY));
+  S.ctx=null;S.route='search';S.search={tipo:'DNI',doc:dni,shown:dni,err:''};openWI(dni);const w=S.wi;
+  w.cob=k==='okhc'?'Particular':'Seguro';
+  if(k==='none'){renderWI();return}
+  if(k==='empty'){A.wiDoc('raul');return}
+  w.doc='lozano';w.q=DOC.lozano.name;const f=freeSlots('lozano',TODAY),t=f.find(x=>x>='14:40')||f[0];
+  if(k==='cal'){w.cal=true;w.calY=2026;w.calM=9;renderWI();return}
+  if(t)w.sel={date:TODAY,time:t};
+  if(k==='date')w.date=TODAY;
+  if(k==='race')S.simRace=true;
+  renderWI();
+  if(['race','okhc','oknohc'].includes(k))A.wiRegister()},
+ walkInAgenda(dni){S.ctx={dni};S.agBack={label:'Volver a la admisión',route:'search'};S.ag={esp:'Oncología médica',doc:null,y:2026,m:9};S.route='month';render();window.scrollTo(0,0);A.toast('Elige un médico con cupo libre')},
+ cancelCtx(){const dni=S.ctx.dni;S.ctx=null;A.showResult(dni)},
+ openNewAppt(doc,date,time,dni){const fs=freeSlots(doc,date);if(!fs.length){A.toast('No hay horarios libres este día','warn');return}
+  const p=pat(dni||(S.ctx&&S.ctx.dni)||'');
+  S.modal={type:'new',f:{doc,date,time:time&&fs.includes(time)?time:fs[0],dni:dni||(S.ctx?S.ctx.dni:''),searched:!!(dni||S.ctx),lock:!!dni,servicio:SERVICIOS[0],proviene:p?p.cobertura:'Particular',motivo:MOTIVOS[DOC[doc].esp][2]}};renderModal()},
+ naRegisterPatient(){const f=S.modal.f;S.modal=null;A.goHC(f.dni,{type:'newAppt',doc:f.doc,date:f.date,time:f.time})},
+ naSearch(){const f=S.modal.f;if(!/^\d{8}$/.test(f.dni||'')){S.modal.err='Ingresa un DNI de 8 dígitos.';renderModal();return}S.modal.err='';f.searched=true;const p=pat(f.dni);if(p)f.proviene=p.cobertura;renderModal()},
+ doNewAppt(){const m=S.modal,f=m.f;
+  if(!f.searched||!f.dni){m.err='Busca al paciente por su DNI.';renderModal();return}
+  let p=pat(f.dni);
+  if(!p||!p.hc){m.err='El paciente debe tener historia clínica antes de agendar.';renderModal();return}
+  if(ST.appts.some(a=>a.doc===f.doc&&a.date===f.date&&a.time===f.time&&occupies(a))){m.err='Ese horario acaba de ocuparse. Elige otro.';renderModal();return}
+  const a={id:'C'+(ST.seq++),dni:p.dni,doc:f.doc,date:f.date,time:f.time,estado:'Programada',canal:'Presencial',servicio:f.servicio,proviene:f.proviene,motivo:f.motivo,reservadoEl:TODAY};
+  ST.appts.push(a);S.modal=null;
+  const msg=`Cita registrada · ${fmtShort(a.date)} ${ampm(a.time)} con ${DOC[a.doc].name}`;
+  if(S.ctx){S.ctx=null;S.agBack=null;A.showResult(p.dni);A.toast(msg,'ok');return}
+  render();A.toast(msg,'ok')},
+};
+Object.assign(A,{
+ goHC(dni,ret,tipo){const p=pat(dni);S.drawer=null;S.modal=null;S.wi=null;S.err='';
+  tipo=tipo||(p&&p.tipoDoc)||(S.search&&S.search.shown===dni?S.search.tipo:'DNI')||'DNI';
+  const f={cobertura:'Particular',sensAuth:'si',repAsContact:true};
+  if(p)Object.assign(f,{apP:p.apP,apM:p.apM,nombres:p.nombres,nac:p.nac,sexo:p.sexo,civil:p.civil,instruccion:p.instruccion,ocupacion:p.ocupacion,direccion:p.direccion,movil:p.movil,telCasa:p.telCasa,correo:p.correo,cobertura:p.cobertura||'Particular',aseguradora:p.aseguradora,codAfiliado:p.codAfiliado,plan:p.plan,comoConocio:p.comoConocio,motivo:p.motivo});
+  let reniec='manual';
+  if(tipo==='DNI'){if(S.reniecDown){reniec='down';S.reniecDown=false}else{reniec='ok';const r=reniecData(dni);Object.assign(f,{apP:r.apP,apM:r.apM,nombres:r.nombres,nac:r.nac})}}
+  S.hc={dni,tipo,isNew:!p,hc:p&&p.hc||null,ret:ret||null,f,reniec,errs:[],showContact:false,showComp:false};
+  if(!ret)S.search={tipo,doc:dni,shown:dni,err:''};S.route='hc';render();window.scrollTo(0,0)},
+ hcSet(k,v,rr){S.hc.f[k]=v;if(S.hc.errs.includes(k)&&v){S.hc.errs=S.hc.errs.filter(x=>x!==k);rr=1}if(k==='cobertura')S.hc.f.plan='';if(rr)render()},
+ hcFold(k){S.hc[k]=!S.hc[k];render()},
+ hcRetry(){const h=S.hc,r=reniecData(h.dni);Object.assign(h.f,{apP:r.apP,apM:r.apM,nombres:r.nombres,nac:r.nac});h.reniec='ok';h.errs=h.errs.filter(k=>!['apP','apM','nombres','nac'].includes(k));render();A.toast('RENIEC respondió · datos validados','ok')},
+ hcRep(v){const f=S.hc.f;f.repDni=v;if(/^\d{8}$/.test(v)){const r=reniecData(v);f.repNombre=`${r.apP} ${r.apM}, ${r.nombres}`;f.repFromReniec=true;S.hc.errs=S.hc.errs.filter(k=>k!=='repDni'&&k!=='repNombre');A.toast('Representante validado con RENIEC','ok')}else f.repFromReniec=false;render()},
+ hcBack(){S.err='';const r=S.hc.ret;S.hc=null;if(r&&r.type==='newAppt'){A.openDay(r.doc,r.date);A.openNewAppt(r.doc,r.date,r.time);return}A.showResult(S.search.shown)},
+ saveHC(){const h=S.hc,f=h.f,ed=ageOf(f.nac),minor=ed!==null&&ed<18,errs=[];
+  const need=['apP','nombres','nac','direccion','movil','telCasa','correo','comoConocio','motivo'];if(h.tipo==='DNI')need.splice(1,0,'apM');
+  if(f.cobertura==='Seguro')need.push('aseguradora');
+  if(minor)need.push('repDni','repNombre','repParentesco','repMovil','repEmail');
+  need.forEach(k=>{if(!String(f[k]??'').trim())errs.push(k)});
+  const mob=k=>{if(f[k]&&!/^9\d{8}$/.test(String(f[k]).replace(/\s/g,''))&&!errs.includes(k))errs.push(k)};mob('movil');if(minor)mob('repMovil');
+  const em=k=>{if(f[k]&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f[k])&&!errs.includes(k))errs.push(k)};em('correo');if(minor)em('repEmail');
+  const order=Object.keys(HC_LABELS);h.errs=errs.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  if(errs.length){render();window.scrollTo({top:0,behavior:'smooth'});return}
+  const dni=h.dni;let p=pat(dni);if(!p){ST.patients[dni]={tipoDoc:h.tipo,dni};p=pat(dni)}
+  const repC=minor&&f.repAsContact;
+  Object.assign(p,{tipoDoc:h.tipo,apP:f.apP,apM:f.apM||'',nombres:f.nombres,nac:f.nac,sexo:f.sexo||'',civil:f.civil||'',instruccion:f.instruccion||'',ocupacion:f.ocupacion||'',direccion:f.direccion,ubigeo:f.ubigeo||'',distrito:(f.ubigeo||'').split(' / ')[2]||'',movil:f.movil,telCasa:f.telCasa,correo:f.correo,
+   cobertura:f.cobertura,aseguradora:f.cobertura==='Seguro'?f.aseguradora:'',poliza:'',codAfiliado:f.codAfiliado||'',plan:f.plan||'',comoConocio:f.comoConocio,referente:f.referente||'',motivo:f.motivo,primeraConsulta:p.primeraConsulta||TODAY,
+   sensibles:f.sensAuth==='no'?{auth:false}:{auth:true,fecha:TODAY,religion:f.religion||'',sangre:f.sangre||'',discapacidad:f.discapacidad||''},
+   contacto:repC?{nombre:`${f.repNombre} (${(f.repParentesco||'').toLowerCase()})`,tel:f.repMovil}:(f.cNombre?{nombre:f.cNombre+(f.cParentesco?` (${f.cParentesco.toLowerCase()})`:''),tel:f.cTel||''}:p.contacto||null),
+   representante:minor?{dni:f.repDni,nombre:f.repNombre,parentesco:f.repParentesco,movil:f.repMovil,email:f.repEmail}:null,
+   reniec:h.reniec==='ok'?'ok':h.reniec==='down'?'pending':'manual',review:{date:TODAY,by:`${USER.name} (${USER.code})`},hc:p.hc||String(++ST.hcSeq)});
+  const wasEdit=!!h.hc;S.hcDone={dni,ret:h.ret};S.route='hcDone';render();window.scrollTo(0,0);A.toast(wasEdit?'Historia clínica actualizada':`Historia clínica HC ${p.hc} creada`,'ok')},
+ hcEdit(){const d=S.hcDone;A.goHC(d.dni,d.ret);S.hc.hc=pat(d.dni).hc;const p=pat(d.dni);Object.assign(S.hc.f,{sensAuth:p.sensibles&&p.sensibles.auth?'si':'no'},p.sensibles||{},p.representante?{repDni:p.representante.dni,repNombre:p.representante.nombre,repParentesco:p.representante.parentesco,repMovil:p.representante.movil,repEmail:p.representante.email,repFromReniec:true}:{});if(p.reniec!=='ok'&&S.hc.reniec==='ok'&&p.reniec==='pending')S.hc.reniec='down';render()},
+ hcContinue(){const d=S.hcDone;S.hcDone=null;if(d.ret&&d.ret.type==='newAppt'){A.openDay(d.ret.doc,d.ret.date);A.openNewAppt(d.ret.doc,d.ret.date,d.ret.time,d.dni);return}A.walkIn(d.dni)},
+ // ADM-07
+ rvEdit(key){const w=S.wz,p=pat(appt(w.id).dni),c=p.contacto||{},s=p.sensibles||{};S.err='';
+  const base={personal:{sexo:p.sexo,civil:p.civil,instruccion:p.instruccion,ocupacion:p.ocupacion},contacto:{direccion:[p.direccion,p.distrito].filter(Boolean).join(', '),movil:p.movil,telCasa:p.telCasa,correo:p.correo,cNombre:c.nombre||'',cTel:c.tel||''},cobertura:{cobertura:p.cobertura,aseguradora:p.aseguradora||'',codAfiliado:p.codAfiliado||'',plan:p.plan||''},sensibles:{auth:s.auth?'Sí, firmó la autorización':'No autoriza',religion:s.religion||'',sangre:s.sangre||'',discapacidad:s.discapacidad||''}}[key];
+  w.ef=Object.assign({},base);Object.keys(base).forEach(k=>w.ef['_'+k]=base[k]);w.edit=key;render();setTimeout(()=>{const el=document.querySelector('.rc.editing');el&&el.scrollIntoView({behavior:'smooth',block:'center'})},30)},
+ rvCancel(){S.wz.edit=null;S.wz.ef=null;S.err='';render()},
+ rvSave(){const w=S.wz,ef=w.ef,a=appt(w.id),p=pat(a.dni);
+  if(w.edit==='contacto'){if(!ef.direccion||!ef.movil||!ef.telCasa||!ef.correo){S.err='Completa los campos obligatorios.';render();return}
+   if(!/^9\d{8}$/.test(String(ef.movil).replace(/\s/g,''))){S.err='El móvil debe tener 9 dígitos y empezar con 9.';render();return}
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ef.correo)){S.err='Ingresa un email válido.';render();return}
+   Object.assign(p,{direccion:ef.direccion,distrito:'',movil:ef.movil,telCasa:ef.telCasa,correo:ef.correo,contacto:ef.cNombre?{nombre:ef.cNombre,tel:ef.cTel}:null})}
+  if(w.edit==='personal')Object.assign(p,{sexo:ef.sexo,civil:ef.civil,instruccion:ef.instruccion,ocupacion:ef.ocupacion});
+  if(w.edit==='cobertura'){if(ef.cobertura==='Seguro'&&!ef.aseguradora){S.err='Indica la aseguradora.';render();return}Object.assign(p,{cobertura:ef.cobertura,aseguradora:ef.cobertura==='Seguro'?ef.aseguradora:'',codAfiliado:ef.codAfiliado,plan:ef.plan})}
+  if(w.edit==='sensibles')p.sensibles=ef.auth==='No autoriza'?{auth:false}:{auth:true,fecha:(p.sensibles&&p.sensibles.fecha)||TODAY,religion:ef.religion,sangre:ef.sangre,discapacidad:ef.discapacidad};
+  p.review={date:TODAY,by:`${USER.name} (${USER.code})`};w.edit=null;w.ef=null;w.reviewed=true;S.err='';render();A.toast(`Cambios guardados · ${USER.code} · ${fmtDM(TODAY)} ${NOW}`,'ok')},
+ scenHC(k){const del=d=>{delete ST.patients[d];ST.appts=ST.appts.filter(a=>a.dni!==d)};S.reniecDown=false;
+  if(k==='b'){del('002317845');S.search={tipo:'CE',doc:'002317845',shown:'002317845',err:''};A.goHC('002317845',null,'CE');Object.assign(S.hc.f,{apP:'Rojas',apM:'Pérez',nombres:'Valentina Andrea'});render();return}
+  if(k==='e'){del('78451236');S.search={tipo:'DNI',doc:'78451236',shown:'78451236',err:''};A.goHC('78451236',null,'DNI');S.hc.f.repParentesco='Madre';A.hcRep('40125896');return}
+  del('45879632');S.search={tipo:'DNI',doc:'45879632',shown:'45879632',err:''};
+  if(k==='c')S.reniecDown=true;
+  A.goHC('45879632',null,'DNI');const f=S.hc.f;
+  if(k==='c'){f.apP='Quispe';render();return}
+  if(k==='d'){Object.assign(f,{telCasa:'01 4567890',motivo:'Evaluación por resultado de biopsia'});A.saveHC();return}
+  if(k==='h'){Object.assign(f,{sexo:'M',direccion:'Av. Salaverry 2150',ubigeo:'Lima / Lima / Jesús María',movil:'987 654 321',telCasa:'01 4567890',correo:'martin.quispe@gmail.com',cobertura:'Seguro',aseguradora:'EPS Andina (ejemplo)',comoConocio:'App Detecta',motivo:'Evaluación por resultado de biopsia'});A.saveHC();return}},
+ rvSens(){S.wz.showSens=true;render();A.toast(`Acceso a datos sensibles registrado (${USER.code})`,'warn')},
+});
+
+Object.assign(A,{
+ initAtt(){const w=S.wz,a=appt(w.id),p=pat(a.dni),st=S.insMode||'ok',ok=st!=='down';
+  w.orderNo=6421+(ST.ordSeq++);
+  w.att={tipoPac:'Clínica',cobertura:p.cobertura,docEmit:p.cobertura==='Seguro'?'Factura a aseguradora + boleta copago':p.cobertura==='Convenio'?'Factura a empresa':'Boleta',status:st,orden:'',carta:'no',file:null,plan:ok?(p.plan||'Plan Salud Total'):'',codAf:p.codAfiliado||('AND-00'+p.dni),ded:ok?'0':'',fijo:ok?'30':'',var:ok?'10':''};
+  w.q='';w.si=0;w.sOpen=false;w.unavail=null;w.histOpen=false;w.scheduled=[];S.insMode='ok'},
+ atSet(k,v,rr){S.wz.att[k]=v;if(rr)render()},
+ atRetry(){const at=S.wz.att,p=pat(appt(S.wz.id).dni);Object.assign(at,{status:'ok',plan:at.plan||p.plan||'Plan Salud Total',ded:'0',fijo:'30',var:'10'});S.err='';render();A.toast('Cobertura validada con la aseguradora','ok')},
+ atParticular(){const at=S.wz.att;Object.assign(at,{cobertura:'Particular',fromExpired:true,docEmit:'Boleta'});S.err='';render();A.toast('Se atenderá como particular (paga el 100%)','warn')},
+ atFile(){const p=pat(appt(S.wz.id).dni);S.wz.att.file='carta_garantia_'+asegShort(p).replace(/\s+/g,'_')+'.pdf';render();A.toast('Carta de garantía adjuntada','ok')},
+ toServicios(){const w=S.wz,at=w.att;S.err='';
+  if(at.cobertura==='Seguro'){if(at.status==='expired')return;const miss=[];if(!at.orden)miss.push('N° de orden / autorización');
+   if(at.status==='down'){if(!at.plan)miss.push('Plan');[['ded','Deducible'],['fijo','Copago fijo'],['var','Copago variable']].forEach(([k,l])=>{if(at[k]===''||at[k]==null||isNaN(+at[k]))miss.push(l)})}
+   if(at.carta==='si'){if(!at.cartaN)miss.push('N° de carta');if(!at.cartaImp)miss.push('Importe aprobado');if(!at.cartaVig)miss.push('Vigencia de la carta');if(!at.file)miss.push('Archivo de la carta')}
+   if(miss.length){S.err=miss.join(' · ');render();return}}
+  w.sub='servicios';render();window.scrollTo(0,0)},
+ svcBack(){S.wz.sub='atencion';render();window.scrollTo(0,0)},
+ svcUpd(){const el=document.getElementById('svc-dd');if(el)el.innerHTML=ddHTML()},
+ svcQ(v){const w=S.wz;w.q=v;w.si=0;w.sOpen=true;A.svcUpd()},
+ svcOpen(o){if(!S.wz)return;S.wz.sOpen=o;A.svcUpd()},
+ svcKey(e){const w=S.wz,res=svcResults(w.q);if(!res.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();w.si=(w.si+1)%res.length;A.svcUpd()}
+  else if(e.key==='ArrowUp'){e.preventDefault();w.si=(w.si-1+res.length)%res.length;A.svcUpd()}
+  else if(e.key==='Enter'){e.preventDefault();A.svcPick(res[w.si].code)}
+  else if(e.key==='Escape'){w.sOpen=false;A.svcUpd()}},
+ svcPick(code){const w=S.wz,it=CAT[code],a=appt(w.id);w.q='';w.sOpen=false;
+  if(!it.avail){w.unavail=code;render();return}
+  if(w.d.services.some(x=>x.code===code)){render();A.toast(`${it.name} ya está en la orden`,'warn');return}
+  w.unavail=null;S.modal={type:'svc',f:{code,ref:DOC[a.doc].name,prov:provOptions(it,a)[0],qty:'1'}};render()},
+ doAddSvc(){const m=S.modal,w=S.wz,a=appt(w.id),q=parseInt(m.f.qty,10);if(!(q>=1)){m.err='Ingresa una cantidad válida.';renderModal();return}
+  const it=mkItem(m.f.code,a,'add',{qty:q,prov:m.f.prov,ref:m.f.ref});w.d.services.push(it);S.modal=null;render();
+  A.toast(`${it.name} agregado a la orden ${w.orderNo}`+(w.att.cobertura==='Seguro'&&it.covered===false?' · no cubierto':''),it.covered===false&&w.att.cobertura==='Seguro'?'warn':'ok')},
+ svcSchedule(){const w=S.wz,it=CAT[w.unavail];w.scheduled.push({name:it.name,when:it.nextShort});w.unavail=null;render();A.toast(`${it.name} programado para el ${it.nextShort} · tendrá su propia orden`,'ok')},
+ svcSkip(){S.wz.unavail=null;render()},
+ svcHist(){S.wz.histOpen=!S.wz.histOpen;render()},
+ svcReorder(i){const w=S.wz,a=appt(w.id),o=pat(a.dni).orders[i];let add=0,skip=[];
+  o.items.forEach(n=>{const it=CATN[n];if(!it)return;if(!it.avail){skip.push(n);return}if(w.d.services.some(x=>x.code===it.code))return;w.d.services.push(mkItem(it.code,a,'hist'));add++});
+  render();A.toast(add?`${add} servicio(s) agregados desde la orden ${o.n}`+(skip.length?` · ${skip.join(', ')} no disponible hoy`:''):'Esos servicios ya están en la orden',add?'ok':'warn')},
+ ensureMartin(){const dni='45879632';let p=pat(dni);
+  if(!p||!p.hc){ST.patients[dni]={tipoDoc:'DNI',dni,nombres:'Martín Alonso',apP:'Quispe',apM:'Huamán',nac:'1967-03-14',sexo:'M',hc:'70245',movil:'987 654 321',telCasa:'01 4567890',correo:'martin.quispe@gmail.com',direccion:'Av. Salaverry 2150',distrito:'Jesús María',primeraConsulta:TODAY,reniec:'ok',review:{date:TODAY,by:`${USER.name} (${USER.code})`},sensibles:{auth:true,fecha:TODAY,religion:'',sangre:'',discapacidad:''}};p=pat(dni);enrich(p)}
+  Object.assign(p,{cobertura:'Seguro',aseguradora:'EPS Andina (ejemplo)',plan:'Plan Salud Total',codAfiliado:'AND-0045879632'});
+  let a=ST.appts.find(x=>x.dni===dni&&x.date===TODAY&&isActive(x));
+  if(!a){const f=freeSlots('lozano',TODAY),t=f.find(x=>x>='14:40')||f[0];a={id:'C'+(ST.seq++),dni,doc:'lozano',date:TODAY,time:t,estado:'Programada',canal:'Presencial',servicio:SERVICIOS[0],proviene:'Seguro',motivo:'Consulta ambulatoria',reservadoEl:TODAY,code:'CT-2026-00'+(++ST.ctSeq),regAt:NOW,cobEstado:'Seguro por validar'};ST.appts.push(a)}
+  return a},
+ demoAdm(who,ins,after){S.modal=null;ST.ordSeq=0;S.wi=null;const a=who==='m'?A.ensureMartin():ST.appts.find(x=>x.dni==='08225497'&&x.date===TODAY&&isActive(x));
+  if(!a){A.toast('La cita de demo ya fue admitida · reinicia los datos','warn');return}
+  if(who==='r'){const p=pat('08225497');p.review={date:'2026-08-12',by:'Luis Ramos (ADM-03)'};p.cobertura='Particular'}
+  S.insMode=ins||'ok';A.startAdmission(a.id);A.goStep(2);A.goStep(3);if(after)after(S.wz,a);render();window.scrollTo(0,0)},
+ scenX(k){const m09=(w,a)=>{w.att.orden='ORD-2026-118734';w.sub='servicios';w.d.services.push(mkItem('500132',a,'add'))};
+  const map={
+   '08a':()=>A.demoAdm('r'),
+   '08b':()=>A.demoAdm('m','ok',w=>{w.att.orden='ORD-2026-118734'}),
+   '08c':()=>A.demoAdm('m','down',w=>{w.att.orden='ORD-2026-118734'}),
+   '08d':()=>A.demoAdm('m','expired'),
+   '08e':()=>A.demoAdm('m','ok',w=>{Object.assign(w.att,{orden:'ORD-2026-118734',carta:'si',cartaN:'CG-2026-004512',cartaImp:'1,850.00',cartaVig:'2026-11-04',file:'carta_garantia_EPS_Andina.pdf'})}),
+   '09a':()=>A.demoAdm('m','ok',m09),
+   '09b':()=>{A.demoAdm('m','ok',(w,a)=>{m09(w,a);w.q='hemo';w.sOpen=true});const el=document.getElementById('svc-q');if(el){el.focus();el.setSelectionRange(4,4)}},
+   '09c':()=>A.demoAdm('m','ok',(w,a)=>{m09(w,a);w.unavail='300190'}),
+   '09d':()=>A.demoAdm('m','ok',(w,a)=>{m09(w,a);w.d.services.push(mkItem('300145',a,'add',{prov:'Laboratorio clínico Detecta'}))}),
+   '09e':()=>A.demoAdm('r',null,w=>{w.sub='servicios'}),
+   '09f':()=>A.demoAdm('r',null,w=>{w.sub='servicios';w.histOpen=true}),
+   '10a':()=>{A.demoAdm('m','ok',m09);A.svcPick('300101')},
+  };map[k]()},
+});
+
+Object.assign(A,{
+ consNum(v){const c=S.wz.cons;c.num=v;const ok=c.resp&&(c.resp==='no'||/^9\d{8}$/.test(v.replace(/\s/g,'')));const b=document.getElementById('cons-go');if(b)b.disabled=!ok;const e=document.getElementById('cons-err');if(e)e.style.display=c.resp==='si'&&!ok&&v.replace(/\s/g,'').length>=9?'':'none'},
+ consResp(r){S.wz.cons.resp=r;render()},
+ consRevoke(){const c=S.wz.cons;c.revoke=true;c.resp=null;render()},
+ consContinue(){const w=S.wz,a=appt(w.id),p=pat(a.dni),c=w.cons;
+  if(!(p.wa&&p.wa.auth&&!c.revoke)){if(!c.resp)return;
+   if(c.resp==='si')p.wa={auth:true,fecha:TODAY,num:c.num,por:c.rep?'representante':'paciente'};
+   else{const had=p.wa&&p.wa.auth;p.wa={auth:false,fecha:TODAY};if(had)A.toast('Autorización de recordatorios retirada','warn')}}
+  a.recordatorio=p.wa.auth?'Activado · 24 h antes al '+(p.wa.num||p.movil):'Sin recordatorios';
+  A.finish()},
+ ensureSofia(){const dni='78451236';let p=pat(dni);
+  if(!p||!p.hc){ST.patients[dni]={tipoDoc:'DNI',dni,nombres:'Sofía Valeria',apP:'Torres',apM:'Quispe',nac:'2010-06-22',sexo:'F',hc:'70246',movil:'956 778 120',telCasa:'01 4567890',correo:'carmen.quispe@gmail.com',direccion:'Jr. Cuzco 455',distrito:'Lince',primeraConsulta:TODAY,reniec:'ok',review:{date:TODAY,by:`${USER.name} (${USER.code})`},sensibles:{auth:true,fecha:TODAY}};p=pat(dni);enrich(p)}
+  Object.assign(p,{cobertura:'Seguro',aseguradora:'EPS Andina (ejemplo)',plan:'Plan Salud Total',codAfiliado:'AND-0078451236',representante:{dni:'40125896',nombre:'Quispe Rojas, Carmen Rosa',parentesco:'Madre',movil:'956 778 120',email:'carmen.quispe@gmail.com'},contacto:{nombre:'Carmen Rosa Quispe Rojas (madre)',tel:'956 778 120'}});
+  let a=ST.appts.find(x=>x.dni===dni&&x.date===TODAY&&isActive(x));
+  if(!a){const f=freeSlots('lozano',TODAY),t=f.find(x=>x>='15:00')||f[0];a={id:'C'+(ST.seq++),dni,doc:'lozano',date:TODAY,time:t,estado:'Programada',canal:'Presencial',servicio:SERVICIOS[0],proviene:'Seguro',motivo:'Consulta ambulatoria',reservadoEl:TODAY,code:'CT-2026-00'+(++ST.ctSeq),regAt:NOW,cobEstado:'Seguro por validar'};ST.appts.push(a)}
+  return a},
+ scenC(k){const seg=(w,a)=>{w.att.orden='ORD-2026-118734';w.sub='servicios';w.d.services.push(mkItem('500132',a,'add'))};
+  const go=()=>{A.goStep(4)};
+  if(k==='a'||k==='b'){const m=pat('45879632');if(m)delete m.wa;A.demoAdm('m','ok',seg);if(!S.wz)return;go();if(k==='b')A.consResp('no');return}
+  if(k==='c'){const r=pat('08225497');r.wa={auth:true,fecha:'2024-02-14',num:'987 654 321'};A.demoAdm('r',null,w=>{w.sub='servicios'});if(!S.wz)return;go();return}
+  if(k==='d'){const s=pat('78451236');if(s)delete s.wa;A.ensureSofia();S.modal=null;ST.ordSeq=0;const a=A.ensureSofia();S.insMode='ok';A.startAdmission(a.id);A.goStep(2);A.goStep(3);seg(S.wz,a);go();A.consResp('si')}},
+});
+
+Object.assign(A,{
+ railToggle(){S.railMin=!S.railMin;renderRail()},
+ testDni(dni,tipo){S.ctx=null;S.wi=null;S.modal=null;S.drawer=null;S.demoOpen=false;S.route='search';S.search={tipo:tipo||'DNI',doc:dni,shown:null,err:''};A.search();window.scrollTo(0,0)},
+});
+document.addEventListener('click',()=>document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.modal)A.closeModal();else if(S.wi){if(S.wi.cal)A.wiCalClose();else A.wiClose()}else if(S.drawer)A.closeDrawer()}});
+
+initStore();initUI();render();
+</script>
+</body>
+</html>
